@@ -1,0 +1,78 @@
+[
+  {
+    "id": "interface",
+    "name": "Interface",
+    "technologies": ["React", "TypeScript", "Inertia.js", "Vue.js", "Angular"],
+    "work": [
+      {
+        "source": "Red Ventures",
+        "text": "Supported React and Express mortgage applications that showed live rates to millions of visitors."
+      },
+      {
+        "source": "RE/MAX",
+        "text": "Led the Max Center v5 launch, which moved the front end from AngularJS to Angular 2."
+      },
+      {
+        "source": "Dealer Inspire",
+        "text": "Supported the React chat client that connects customers with dealership staff."
+      }
+    ]
+  },
+  {
+    "id": "services",
+    "name": "Services",
+    "technologies": ["Laravel", "Node.js", "NestJS", "GraphQL"],
+    "work": [
+      {
+        "source": "Red Ventures",
+        "text": "Architected an AI platform on NestJS where editors research, write, and update Bankrate content."
+      },
+      {
+        "source": "Dealer Inspire",
+        "text": "Built the Node.js REST API behind a chatbot serving hundreds of dealerships."
+      },
+      {
+        "source": "RE/MAX",
+        "text": "Built the Laravel REST API for a referral system used by agents worldwide, with single sign on through Okta."
+      }
+    ]
+  },
+  {
+    "id": "data",
+    "name": "Data",
+    "technologies": ["MySQL", "Redis", "Elasticsearch", "SQS"],
+    "work": [
+      {
+        "source": "Pronomix",
+        "text": "Built the ETL process that reads from SQS and ties Amazon ad clicks to revenue."
+      },
+      {
+        "source": "RE/MAX",
+        "text": "Built agent search on Elasticsearch."
+      },
+      {
+        "source": "Prejump",
+        "text": "Indexed and cached full text search across more than 2,200 training packs."
+      }
+    ]
+  },
+  {
+    "id": "infrastructure",
+    "name": "Infrastructure",
+    "technologies": ["AWS ECS", "Lambda", "Terraform", "CloudFormation", "Datadog"],
+    "work": [
+      {
+        "source": "Red Ventures",
+        "text": "Provisioned infrastructure with Terraform and set up Datadog and New Relic monitoring across all applications."
+      },
+      {
+        "source": "Dealer Inspire",
+        "text": "Ran the test pipeline in parallel, which cut build times by 30%."
+      },
+      {
+        "source": "Pronomix",
+        "text": "Built Slack error alerts with CloudWatch, Lambda, and CloudFormation."
+      }
+    ]
+  }
+]

@@ -27,7 +27,13 @@ describe('first render of each route', () => {
   it('keeps a single page heading once the home sections arrive', async () => {
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Projects' })).toBeInTheDocument()
+    // This imports the real Home chunk, which takes over a second when the whole suite runs at once.
+    const projects = await screen.findByRole(
+      'heading',
+      { level: 2, name: 'Projects' },
+      { timeout: 4000 },
+    )
+    expect(projects).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 

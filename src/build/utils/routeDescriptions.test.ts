@@ -37,7 +37,7 @@ describe('crawlable route HTML', () => {
       (item) => item.textContent,
     )
 
-    expect(outline).toEqual(['Experience', 'Projects', 'Writing'])
+    expect(outline).toEqual(['Experience', 'Projects', 'Writing', 'Get in touch'])
     expect(outline).toEqual(Object.values(HOME_SECTIONS).map((section) => section.title))
   })
 })

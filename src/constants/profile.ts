@@ -1,6 +1,8 @@
 export const PROFILE = {
   name: 'Raymond Perez',
   role: 'Software Engineer',
+  /** The first entry in experiences.json, repeated here so the intro does not load that file. */
+  employer: 'DHI Group, Inc. (Dice.com)',
   tagline:
     'Software engineer in Denver who builds web applications alongside AI agents and writes about the decisions behind them.',
   image: '/assets/raymond-perez.jpg',
@@ -8,6 +10,7 @@ export const PROFILE = {
   email: 'ray@rayperez.com',
   linkedinUrl: 'https://www.linkedin.com/in/raymond-perez-eng/',
   githubUrl: 'https://github.com/rspraymond',
+  siteSourceUrl: 'https://github.com/rspraymond/rayperez.com',
   location: {
     city: 'Denver',
     state: 'CO',

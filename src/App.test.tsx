@@ -27,6 +27,7 @@ vi.mock('react-router-dom', () => {
     Outlet: () => <div data-testid='outlet' />,
     useNavigate: () => navigate,
     useLocation: () => ({ pathname: '/', search: '', hash: '', state: null, key: 'default' }),
+    useMatch: () => null,
     Link: forwardRef<
       HTMLAnchorElement,
       React.PropsWithChildren<React.AnchorHTMLAttributes<HTMLAnchorElement>>

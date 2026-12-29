@@ -6,6 +6,7 @@ import CommandPaletteTrigger from './CommandPaletteTrigger'
 import resumePdf from '../assets/raymond-perez-software-engineer-resume.pdf'
 import { PROFILE } from '../constants/profile'
 import { ABOUT_PATH, HOME_SECTIONS } from '../constants/paths'
+import { HOME_COLUMN_MAX_WIDTH } from '../styles/homeStyles'
 import { SITE_COLUMN_MAX_WIDTH } from '../styles/sectionStyles'
 
 // 44px rows keep each menu link an easy touch target on phones.
@@ -52,7 +53,8 @@ function Header() {
       <Container
         maxWidth={false}
         sx={{
-          maxWidth: SITE_COLUMN_MAX_WIDTH,
+          // Lines up with the page beneath it, and Home has the wider column.
+          maxWidth: pathname === '/' ? HOME_COLUMN_MAX_WIDTH : SITE_COLUMN_MAX_WIDTH,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

@@ -40,13 +40,13 @@ const jsonLdTypes = (): string[] =>
   )
 
 describe('Home', () => {
-  it('shows Experience, then Projects, then Writing', () => {
+  it('shows Experience, Projects, Writing, then how to get in touch', () => {
     renderHome()
 
     const sectionHeadings = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent)
-    expect(sectionHeadings).toEqual(['Experience', 'Projects', 'Writing'])
+    expect(sectionHeadings).toEqual(['Experience', 'Projects', 'Writing', 'Get in touch'])
   })
 
   it('links to every article', () => {
@@ -80,6 +80,20 @@ describe('Home', () => {
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
     expect(scrollIntoView.mock.instances[0]).toBe(screen.getByRole('region', { name: 'Writing' }))
+  })
+
+  it('opens the role a link points at before scrolling to it', () => {
+    const scrollIntoView = stubScrollIntoView()
+
+    render(
+      <MemoryRouter initialEntries={['/#red-ventures']}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const role = document.getElementById('red-ventures')
+    expect(role).toHaveAttribute('open')
+    expect(scrollIntoView.mock.instances[0]).toBe(role)
   })
 
   it('still shows the page when a link carries a malformed address fragment', () => {

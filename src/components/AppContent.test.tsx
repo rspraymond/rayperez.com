@@ -16,7 +16,9 @@ vi.mock('react-router-dom', () => {
       </div>
     ),
     useLocation: () => ({ pathname: '/', search: '', hash: '', state: null, key: 'default' }),
+    useMatch: () => null,
     useNavigate: () => vi.fn(),
+    Link: ({ children }: { children: React.ReactNode }) => <a href='/'>{children}</a>,
   }
 })
 

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { helmetJsonLdProp } from 'react-schemaorg'
 import { Person } from 'schema-dts'
 import { Helmet } from 'react-helmet-async'
+import Contact from '../components/Contact.tsx'
 import Experiences from '../components/Experiences.tsx'
 import Projects from '../components/Projects.tsx'
 import Writing from '../components/Writing.tsx'
@@ -31,7 +32,10 @@ const Home: React.FC = () => {
   // The location key reruns it when the same menu link is used twice.
   useEffect(() => {
     // Section ids are plain words, so the hash is used as is; decoding would throw on a malformed link and crash the page.
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    // A link to a role should show the role, not its closed heading.
+    if (target instanceof HTMLDetailsElement) target.open = true
+    target?.scrollIntoView()
   }, [hash, key])
 
   return (
@@ -65,6 +69,7 @@ const Home: React.FC = () => {
       <Experiences experiences={experiences} />
       <Projects projects={projects} />
       <Writing posts={posts} />
+      <Contact />
       <BackToTopButton show={showBackToTop} onClick={scrollToTop} />
     </React.Fragment>
   )

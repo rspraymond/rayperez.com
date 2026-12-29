@@ -71,6 +71,8 @@ Thank you for considering contributing to this project! This document outlines t
 | --------------------- | ------------------------------------------ |
 | Lazy loading fallback | `src/assets/LoadingFallback.tsx`           |
 | Code block renderer   | `src/assets/LazySyntaxHighlighter.tsx`     |
+| Home stack and work   | `src/data/content/stack.json`              |
+| Home colors and fonts | `src/styles/homeTheme.ts`                  |
 | Home Writing list     | `src/components/Writing.tsx`               |
 | Social meta defaults  | `src/constants/social.ts`                  |
 | Article metadata      | `src/constants/posts.ts`                   |
@@ -166,7 +168,7 @@ This project implements several performance optimizations that should be maintai
 ### Loading States
 
 - Use the `LoadingFallback` component as the fallback for Suspense, except on routes with a matching skeleton in `RouteSkeleton.tsx` (Home and About)
-- Route skeletons reuse the section styles in `src/styles/sectionStyles.ts`, so placeholder lines take the same space as the text that replaces them
+- Route skeletons reuse the section styles in `src/styles/homeStyles.ts` and `src/styles/sectionStyles.ts`, so placeholder lines take the same space as the text that replaces them
 - Render content known at build time, such as the home page name and introduction, outside `Suspense` so it paints with the entry chunk
 - Section rules, the type scale, and how to build a skeleton: **[docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md)**
 - The loading screen maintains a dark theme to prevent flash of white background
@@ -445,7 +447,7 @@ rayperez-site/
 - Article pages should go in the `src/pages/articles` directory
 - Case study pages should go in the `src/pages/case-studies` directory
 - Follow the established article structure for consistency
-- New article pages only need an entry in `src/constants/posts.ts`; routing and the home Writing list read from it
+- New article pages only need an entry in `src/constants/posts.ts`; routing and the home Writing section read from it
 - Case studies are automatically routed when added to `src/constants/caseStudies.ts`
 
 ### Constants and Configuration
@@ -490,9 +492,9 @@ After the first load, only `SocialMeta` updates Open Graph and Twitter tags in `
 
 ### Internal Linking
 
-- The home page links every article from its Writing section (`src/components/Writing.tsx`), newest first with dates, so search engines can reach each one from `/`
-- Adding a post to `src/constants/posts.ts` adds it to that list; no other change is needed
-- Once the list grows past about fifteen articles, add a link to a full archive rather than trimming the list
+- The home page links every article from its Writing section (`src/components/Writing.tsx`), the newest first and the rest grouped by topic, so search engines can reach each one from `/`
+- Adding a post with a `topic` to `src/constants/posts.ts` adds it to that section; no other change is needed. Topics come from `POST_TOPICS` in the same file
+- Once the section grows past about fifteen articles, add a link to a full archive rather than trimming the list
 - The menu's Writing and Projects links jump to `/#writing` and `/#projects`; the ids come from `HOME_SECTIONS` in `src/constants/paths.ts`
 
 ### Structured Data
@@ -509,7 +511,7 @@ This section details the design guidelines and styling standards that should be 
 
 ### Color Scheme
 
-The site uses a dark theme with the following color palette:
+The home page has its own light and dark colors in `src/styles/homeTheme.ts`. Every other page uses a dark theme with the following color palette:
 
 | Color                | Value / Token                  | Usage                                 |
 | -------------------- | ------------------------------ | ------------------------------------- |
@@ -599,7 +601,7 @@ The project uses a modern border radius scale aligned with 2026 design trends:
 
 This scale supports emerging design trends like glassmorphism and enhanced 3D depth effects.
 
-**Card surfaces** (home and About sections are plain, borderless sections; use cards only inside article content):
+**Card surfaces** (About sections are plain, borderless sections; the home page has one raised surface, `RAISED_SX`, described in [docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md); use cards only inside article content):
 
 ```tsx
 const StyledCard = styled(Paper)(({ theme }) => ({
@@ -762,7 +764,7 @@ export default WhyReactJS
 
 When adding a new article:
 
-1. Add metadata (title, date, path, and lazy import) to `src/constants/posts.ts`
+1. Add metadata (title, date, path, topic, and lazy import) to `src/constants/posts.ts`
 2. Create the JSON file in `src/data/articles/` following the `ArticleDocument` schema
 3. Create a minimal page wrapper in `src/pages/articles/` that imports the JSON and renders `JsonBlogPost`
 4. Ensure URL paths follow the established pattern and test navigation
@@ -776,7 +778,7 @@ When adding a new article:
 
 #### Adding a New Blog Post
 
-Add your post's metadata (title, date, path, and component import) to `src/constants/posts.ts`. This array is the single source for routing, navigation, and the home Writing list. No other changes are needed.
+Add your post's metadata (title, date, path, topic, and component import) to `src/constants/posts.ts`. An optional `excerpt`, a sentence quoted from the article, shows while the post is the newest one. This array is the single source for routing, navigation, and the home Writing list. No other changes are needed.
 
 ## Case Study Guidelines
 
@@ -939,13 +941,14 @@ Site content is stored in structured JSON files in `src/data/content/`. These fi
 
 ### Content Data Files
 
-| File                | Content Type                                                                            | Used By            |
-| ------------------- | --------------------------------------------------------------------------------------- | ------------------ |
-| `profile.json`      | Profile information (name, role, image, email, location, description)                   | Content type tests |
-| `projects.json`     | Project portfolio items (title, description, technologies, URLs, optional caseStudyUrl) | `Home` page        |
-| `achievements.json` | Achievement list items                                                                  | `Home` page        |
-| `experiences.json`  | Work experience entries (title, company, duration, bullets)                             | `Home` page        |
-| `education.json`    | Education entries (degree, school, duration, details)                                   | `Home` page        |
+| File                | Content Type                                                                                       | Used By            |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ------------------ |
+| `profile.json`      | Profile information (name, role, image, email, location, description)                              | Content type tests |
+| `projects.json`     | Project portfolio items (title, description, technologies, URLs, optional caseStudyUrl and system) | `Home` page        |
+| `stack.json`        | Layers of the stack with technologies and work, all restated from the files below                  | `Home` page        |
+| `achievements.json` | Achievement list items                                                                             | `Home` page        |
+| `experiences.json`  | Work experience entries (title, company, duration, bullets)                                        | `Home` page        |
+| `education.json`    | Education entries (degree, school, duration, details)                                              | `Home` page        |
 
 ### Updating Content Data
 

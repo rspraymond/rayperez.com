@@ -2,6 +2,35 @@
   {
     "title": "Prejump",
     "description": "A comprehensive training platform for Rocket League players featuring a database of training packs, search functionality, and BakkesMod integration for seamless in-game loading.",
+    "system": {
+      "entryPoints": [
+        {
+          "name": "Web app",
+          "detail": "React, Inertia.js, TypeScript",
+          "decision": "The discover page is public, so players can browse featured packs without an account. Search narrows by tags, difficulty, and creator, on a phone or a desktop."
+        },
+        {
+          "name": "Discord bot",
+          "detail": "NestJS, TypeScript",
+          "decision": "It runs as its own service, so it scales and deploys without touching the site. The /packs command answers inside Discord with pack codes and links back to Prejump."
+        },
+        {
+          "name": "BakkesMod plugin",
+          "detail": "C++, WebSocket",
+          "decision": "My co-founder built it. It opens a WebSocket connection to Prejump and loads a pack into Rocket League in one click, so nobody types a code by hand."
+        }
+      ],
+      "application": {
+        "name": "Laravel application",
+        "detail": "Laravel, cache, admin panel",
+        "decision": "Every pack code is validated before it reaches the database, and an admin panel handles curation. A cache answers common searches, which keeps load off the database."
+      },
+      "store": {
+        "name": "MySQL",
+        "detail": "Indexes, full text search",
+        "decision": "More than 2,200 packs, with indexes on the columns players search most. Full text search in the database handles tag, difficulty, and creator filters together."
+      }
+    },
     "technologies": ["Laravel", "Inertia.js", "React", "Tailwind CSS", "TypeScript"],
     "liveUrl": "https://prejump.com",
     "caseStudyUrl": "/case-studies/prejump",
