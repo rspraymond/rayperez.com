@@ -1,13 +1,10 @@
-import { alpha } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material'
-import { MONO_FONT } from './homeTheme'
-
-/** Wider than the reading column on other pages, because Home sets text beside diagrams and screenshots. */
-export const HOME_COLUMN_MAX_WIDTH = '72rem'
+import { SITE_COLUMN_MAX_WIDTH } from './sectionStyles'
+import { MONO_FONT, raisedShadow } from './siteTheme'
 
 export const HOME_COLUMN_SX = {
   width: '100%',
-  maxWidth: HOME_COLUMN_MAX_WIDTH,
+  maxWidth: SITE_COLUMN_MAX_WIDTH,
   textWrap: 'pretty',
   mx: 'auto',
   px: { xs: 2, sm: 3 },
@@ -84,17 +81,8 @@ export const HOME_BUTTON_SX = {
 export const RAISED_SX = {
   bgcolor: 'background.paper',
   borderRadius: '0.75rem',
-  boxShadow: (theme: Theme) => raisedShadow(theme),
+  boxShadow: (theme: Theme) => raisedShadow(theme.palette.mode),
 } satisfies SxProps<Theme>
-
-/**
- * Light falls from above on every raised surface: a bright top edge, a tight contact shadow, and a wide soft one.
- * Raised means open, newest, or something to press. Reference material stays flat on the page.
- */
-const raisedShadow = ({ palette }: Theme): string =>
-  palette.mode === 'dark'
-    ? `inset 0 1px 0 ${alpha('#ffffff', 0.16)}, 0 2px 4px ${alpha('#000000', 0.4)}, 0 24px 48px -12px ${alpha('#000000', 0.6)}`
-    : `inset 0 1px 0 #ffffff, 0 1px 3px ${alpha('#0b2f2b', 0.12)}, 0 24px 48px -16px ${alpha('#0b2f2b', 0.28)}`
 
 /** Motion runs only for people who have not asked for less of it. */
 export const MOTION_OK = '@media (prefers-reduced-motion: no-preference)'

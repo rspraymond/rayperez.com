@@ -43,4 +43,21 @@ describe('first render of each route', () => {
     expect(within(mainContent()).queryByRole('progressbar')).not.toBeInTheDocument()
     expect(mainContent().querySelector('[aria-busy="true"]')).toBeInTheDocument()
   })
+
+  it('keeps the menu in view and holds the page in place while an article loads', () => {
+    renderAt('/why-laravel')
+
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(mainContent().querySelector('[aria-busy="true"]')).toBeInTheDocument()
+  })
+
+  it('gives a visitor who hits a missing page the same menu as every other page', async () => {
+    renderAt('/no-such-page')
+
+    const main = within(mainContent())
+    expect(await main.findByRole('heading', { level: 1, name: '404' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getAllByRole('main')).toHaveLength(1)
+  })
 })

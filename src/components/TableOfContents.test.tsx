@@ -27,7 +27,17 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
   writable: true,
 })
 
+const setScreen = (isWide: boolean) =>
+  vi.stubGlobal('matchMedia', () => ({
+    matches: isWide,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+
 beforeEach(() => {
+  setScreen(true)
   document.body.innerHTML = DEFAULT_HEADINGS_HTML
 })
 
@@ -35,6 +45,7 @@ afterEach(() => {
   document.body.innerHTML = ''
   window.location.hash = ''
   vi.clearAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('TableOfContents - render behavior', () => {
@@ -284,6 +295,17 @@ describe('TableOfContents - interactions', () => {
       const expectedId = targetHeading?.id
       expect(window.location.hash).toBe(expectedId ? `#${expectedId}` : '')
     }
+  })
+
+  it('starts closed on narrow screens, where it sits above the article, and opens on request', async () => {
+    setScreen(false)
+    renderTableOfContents()
+
+    const toggle = await screen.findByRole('button', { name: 'expand table of contents' })
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
+
+    fireEvent.click(toggle)
+    expect(await screen.findByRole('list')).toBeInTheDocument()
   })
 
   it('has proper accessibility attributes', async () => {

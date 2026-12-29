@@ -50,12 +50,6 @@ describe('App', () => {
     expect(screen.getByTestId('route-layout')).toBeInTheDocument()
   })
 
-  it('renders all routes', () => {
-    render(<App />)
-    expect(screen.getByTestId('route-layout')).toBeInTheDocument()
-    expect(screen.getByTestId('route-*')).toBeInTheDocument()
-  })
-
   it('wraps content in ThemeProvider with dark theme', () => {
     render(<App />)
     // This is a basic test that doesn't test theme specifics, but ensures the component renders

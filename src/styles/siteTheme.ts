@@ -11,7 +11,7 @@ const SANS_FONT = "'IBM Plex Sans Variable', 'Plex Sans Fallback', sans-serif"
 export const MONO_FONT = "'IBM Plex Mono', ui-monospace, Menlo, monospace"
 
 // One object per face, because Emotion merges an array under a single @font-face key into one rule.
-export const HOME_FONT_FACES = [
+export const SITE_FONT_FACES = [
   {
     '@font-face': {
       fontFamily: 'IBM Plex Sans Variable',
@@ -58,7 +58,17 @@ interface SlabColors {
   partRight: string
 }
 
-interface HomePalette {
+/** Every color here reads at 4.5:1 or better on the paper color behind code. */
+interface CodeColors {
+  comment: string
+  keyword: string
+  string: string
+  function: string
+  number: string
+  type: string
+}
+
+interface SitePalette {
   page: string
   paper: string
   ink: string
@@ -66,6 +76,7 @@ interface HomePalette {
   accent: { main: string; dark: string; contrastText: string }
   slab: SlabColors
   pickedSlab: SlabColors
+  code: CodeColors
 }
 
 /** The one bright color, kept for whatever is picked. */
@@ -80,7 +91,7 @@ const PICKED_SLAB: SlabColors = {
   partRight: '#08352e',
 }
 
-export const HOME_PALETTE: Readonly<Record<Mode, HomePalette>> = {
+export const SITE_PALETTE: Readonly<Record<Mode, SitePalette>> = {
   light: {
     page: '#f4f6f4',
     paper: '#ffffff',
@@ -96,6 +107,14 @@ export const HOME_PALETTE: Readonly<Record<Mode, HomePalette>> = {
       partRight: '#2c564c',
     },
     pickedSlab: PICKED_SLAB,
+    code: {
+      comment: '#5c6b66',
+      keyword: '#7a3b9a',
+      string: '#0f6b45',
+      function: '#0b5f8a',
+      number: '#a8321f',
+      type: '#8a4b08',
+    },
   },
   dark: {
     page: '#0d1513',
@@ -112,12 +131,35 @@ export const HOME_PALETTE: Readonly<Record<Mode, HomePalette>> = {
       partRight: '#3b6a5d',
     },
     pickedSlab: PICKED_SLAB,
+    code: {
+      comment: '#94a69f',
+      keyword: '#d3a6ee',
+      string: '#9bdcae',
+      function: '#8ccbf0',
+      number: '#f5a894',
+      type: '#f0c27a',
+    },
   },
 }
 
-/** The site theme in the home colors and type, so shared styles that use theme tokens pick them up here only. */
-export const toHomeTheme = ({ palette: { mode }, shape, components }: Theme): Theme => {
-  const { page, paper, ink, softInk, accent } = HOME_PALETTE[mode]
+/**
+ * Light falls from above on every raised surface: a bright top edge, a tight contact shadow, and a wide soft one.
+ * Raised means open, newest, or something to press. Reference material stays flat on the page.
+ */
+export const raisedShadow = (mode: Mode): string =>
+  mode === 'dark'
+    ? `inset 0 1px 0 ${alpha('#ffffff', 0.16)}, 0 2px 4px ${alpha('#000000', 0.4)}, 0 24px 48px -12px ${alpha('#000000', 0.6)}`
+    : `inset 0 1px 0 #ffffff, 0 1px 3px ${alpha('#0b2f2b', 0.12)}, 0 24px 48px -16px ${alpha('#0b2f2b', 0.28)}`
+
+const headingStyle = (fontSize: string, lineHeight: number, letterSpacing = '-0.02em') => ({
+  fontSize,
+  lineHeight,
+  letterSpacing,
+  fontWeight: 600,
+})
+
+export const createSiteTheme = (mode: Mode): Theme => {
+  const { page, paper, ink, softInk, accent } = SITE_PALETTE[mode]
   return createTheme({
     palette: {
       mode,
@@ -126,8 +168,29 @@ export const toHomeTheme = ({ palette: { mode }, shape, components }: Theme): Th
       divider: alpha(ink, 0.16),
       primary: accent,
     },
-    typography: { fontFamily: SANS_FONT },
-    shape,
-    components,
+    typography: {
+      fontFamily: SANS_FONT,
+      h1: headingStyle('clamp(2rem, 1.4rem + 2.5vw, 3.25rem)', 1.1),
+      h2: headingStyle('clamp(1.75rem, 1.4rem + 1.3vw, 2.375rem)', 1.15),
+      h3: headingStyle('clamp(1.5rem, 1.3rem + 0.7vw, 1.75rem)', 1.2),
+      h4: headingStyle('1.5rem', 1.25),
+      h5: headingStyle('1.25rem', 1.3, '-0.01em'),
+      h6: headingStyle('1.125rem', 1.4, '-0.01em'),
+      button: { textTransform: 'none', fontWeight: 600 },
+    },
+    shape: { borderRadius: 12 },
+    components: {
+      MuiCard: { defaultProps: { elevation: 0 } },
+      MuiPaper: {
+        styleOverrides: {
+          root: ({ theme }) => ({
+            backgroundImage: 'none',
+            border: `1px solid ${theme.palette.divider}`,
+            boxShadow: 'none',
+          }),
+        },
+      },
+      MuiDialog: { styleOverrides: { paper: { boxShadow: raisedShadow(mode) } } },
+    },
   })
 }

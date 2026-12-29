@@ -16,6 +16,7 @@ import LazySyntaxHighlighter from './LazySyntaxHighlighter'
 import ArticleList, { ArticleComplexList } from './ArticleList'
 import { ArticleContent } from '../types/articleContent'
 import { parseMarkdownLinks } from '../utils/parseMarkdownLinks'
+import { TEXT_LINK_PROPS } from '../styles/sectionStyles'
 
 interface ArticleRendererProps {
   content: ArticleContent[]
@@ -33,7 +34,8 @@ const ArticleRenderer: React.FC<ArticleRendererProps> = ({ content }) => {
       }
       gutterBottom={item.gutterBottom}
       // Jumps from the table of contents or search land below the sticky menu instead of under it.
-      sx={{ scrollMarginTop: { sm: '5rem' } }}
+      // More space above than below ties a heading to the text it introduces.
+      sx={{ scrollMarginTop: { sm: '5rem' }, '* + &': { mt: 5 } }}
     >
       {item.content}
     </Typography>
@@ -58,8 +60,7 @@ const ArticleRenderer: React.FC<ArticleRendererProps> = ({ content }) => {
                   ? 'noopener noreferrer nofollow'
                   : 'noopener noreferrer'
               }
-              color='primary'
-              underline='hover'
+              {...TEXT_LINK_PROPS}
             >
               {segment.content}
             </Link>
@@ -88,7 +89,7 @@ const ArticleRenderer: React.FC<ArticleRendererProps> = ({ content }) => {
       key={`code-${index}`}
       elevation={item.elevation || 3}
       style={{ marginBottom: '16px', ...item.style }}
-      sx={{ borderRadius: 3, overflow: 'hidden' }}
+      sx={{ overflow: 'hidden' }}
     >
       <LazySyntaxHighlighter language={item.language || 'text'}>
         {item.code || ''}
@@ -106,8 +107,7 @@ const ArticleRenderer: React.FC<ArticleRendererProps> = ({ content }) => {
       href={item.href}
       target={item.target || '_blank'}
       rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-      color='primary'
-      underline='hover'
+      {...TEXT_LINK_PROPS}
     >
       {item.title || item.content}
     </Link>

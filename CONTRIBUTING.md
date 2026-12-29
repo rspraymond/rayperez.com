@@ -72,7 +72,7 @@ Thank you for considering contributing to this project! This document outlines t
 | Lazy loading fallback | `src/assets/LoadingFallback.tsx`           |
 | Code block renderer   | `src/assets/LazySyntaxHighlighter.tsx`     |
 | Home stack and work   | `src/data/content/stack.json`              |
-| Home colors and fonts | `src/styles/homeTheme.ts`                  |
+| Site colors and fonts | `src/styles/siteTheme.ts`                  |
 | Home Writing list     | `src/components/Writing.tsx`               |
 | Social meta defaults  | `src/constants/social.ts`                  |
 | Article metadata      | `src/constants/posts.ts`                   |
@@ -167,11 +167,11 @@ This project implements several performance optimizations that should be maintai
 
 ### Loading States
 
-- Use the `LoadingFallback` component as the fallback for Suspense, except on routes with a matching skeleton in `RouteSkeleton.tsx` (Home and About)
+- Use the `LoadingFallback` component as the fallback for Suspense, except on routes with a matching skeleton in `RouteSkeleton.tsx` (Home, About, articles, and case studies)
 - Route skeletons reuse the section styles in `src/styles/homeStyles.ts` and `src/styles/sectionStyles.ts`, so placeholder lines take the same space as the text that replaces them
 - Render content known at build time, such as the home page name and introduction, outside `Suspense` so it paints with the entry chunk
 - Section rules, the type scale, and how to build a skeleton: **[docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md)**
-- The loading screen maintains a dark theme to prevent flash of white background
+- Loading screens use theme colors, so they match the visitor's light or dark setting
 - When creating new lazy-loaded components, provide meaningful loading indicators
 
 ## Pull Request Process
@@ -511,22 +511,22 @@ This section details the design guidelines and styling standards that should be 
 
 ### Color Scheme
 
-The home page has its own light and dark colors in `src/styles/homeTheme.ts`. Every other page uses a dark theme with the following color palette:
+Every page shares one light and one dark palette, defined in `src/styles/siteTheme.ts`:
 
-| Color                | Value / Token                  | Usage                                 |
-| -------------------- | ------------------------------ | ------------------------------------- |
-| Primary Background   | `#121212`                      | Page backgrounds, loading screen      |
-| Secondary Background | `#2d2d2d`                      | Code blocks, cards, elevated surfaces |
-| Primary Text         | `#ffffff` (varying opacity)    | Main text                             |
-| Secondary Text       | `theme.palette.text.secondary` | Supporting text, captions             |
-| Primary Accent       | `theme.palette.primary.main`   | Links, icons, highlights              |
-| Dividers             | `theme.palette.divider`        | Section separators, subtle borders    |
+| Color                | Token                              | Usage                              |
+| -------------------- | ---------------------------------- | ---------------------------------- |
+| Primary Background   | `theme.palette.background.default` | Page backgrounds, loading screen   |
+| Secondary Background | `theme.palette.background.paper`   | Code blocks, cards, dialogs        |
+| Primary Text         | `theme.palette.text.primary`       | Main text                          |
+| Secondary Text       | `theme.palette.text.secondary`     | Supporting text, captions          |
+| Primary Accent       | `theme.palette.primary.main`       | Links, icons, highlights           |
+| Dividers             | `theme.palette.divider`            | Section separators, subtle borders |
 
 When creating new components:
 
 - Use the ThemeProvider and access colors through the theme object
 - Don't hardcode hex values except when absolutely necessary
-- Maintain the dark mode aesthetic across all components
+- Check every component in light and dark
 
 Example of proper color usage:
 
@@ -652,17 +652,11 @@ const MyComponent: React.FC = () => {
 #### Cards and Containers
 
 - Use Material UI's `Paper` component for cards and elevated content
-- Apply consistent elevation levels:
-
-| Elevation         | Use Case                            | Example Components                 |
-| ----------------- | ----------------------------------- | ---------------------------------- |
-| `elevation={1}`   | Default cards and containers        | Recent posts, social blocks        |
-| `elevation={2-3}` | Highlighted or interactive elements | Hoverable cards, featured callouts |
-| `elevation={4+}`  | Modals, dialogs, transient overlays | Dialogs, command palettes          |
+- The theme keeps every `Paper` and `Card` flat with a hairline border, whatever its `elevation`. Only dialogs are raised, and Home marks what is open or picked with `RAISED_SX`
 
 #### Navigation and Links
 
-- Text links should use the `primary.main` color
+- Links inside text use `TEXT_LINK_PROPS`, which always underlines them, because the accent color alone is too close to the text color
 - Apply hover effects for better interactivity
 - Use Material UI's `Link` component for text links and `Button` for action links
 - Include appropriate icons where applicable

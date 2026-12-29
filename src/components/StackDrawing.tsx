@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box } from '@mui/material'
 import { MOTION_OK } from '../styles/homeStyles'
-import { HOME_PALETTE } from '../styles/homeTheme'
+import { SITE_PALETTE } from '../styles/siteTheme'
 import {
   HEIGHT,
   LAYER_GAP,
@@ -169,7 +169,7 @@ const StackDrawing: React.FC<StackDrawingProps> = ({ layerIds, picked, onPick })
         key={id}
         onClick={() => onPick(id)}
         sx={({ palette }) => {
-          const { slab, pickedSlab } = HOME_PALETTE[palette.mode]
+          const { slab, pickedSlab } = SITE_PALETTE[palette.mode]
           const colors = id === picked ? pickedSlab : slab
           return {
             cursor: 'pointer',

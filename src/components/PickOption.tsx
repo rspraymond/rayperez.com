@@ -3,7 +3,7 @@ import { Box } from '@mui/material'
 import type { SystemStyleObject } from '@mui/system'
 import type { Theme } from '@mui/material'
 import { HOME_DATA_SX, HOME_TITLE_SX, MOTION_OK, RAISED_SX } from '../styles/homeStyles'
-import { PICKED_COLOR } from '../styles/homeTheme'
+import { PICKED_COLOR } from '../styles/siteTheme'
 import { VISUALLY_HIDDEN_SX } from '../styles/sectionStyles'
 
 interface PickOptionProps {

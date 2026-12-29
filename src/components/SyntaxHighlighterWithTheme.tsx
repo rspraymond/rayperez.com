@@ -3,6 +3,9 @@ import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-light'
 import { materialDark, materialLight } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { useTheme as useCustomTheme } from '../contexts/useTheme'
 import { Box, Dialog, IconButton, Tooltip, Snackbar, useTheme } from '@mui/material'
+import type { Theme } from '@mui/material'
+import type { ThemeMode } from '../contexts/ThemeTypes'
+import { MONO_FONT, SITE_PALETTE } from '../styles/siteTheme'
 import FullscreenIcon from '@mui/icons-material/Fullscreen'
 import CloseIcon from '@mui/icons-material/Close'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
@@ -26,6 +29,35 @@ SyntaxHighlighter.registerLanguage('html', html)
 SyntaxHighlighter.registerLanguage('graphql', graphql)
 SyntaxHighlighter.registerLanguage('json', json)
 SyntaxHighlighter.registerLanguage('bash', bash)
+
+/** The material themes set the layout of a code block. Their colors are replaced, because many fall below AA contrast here. */
+const toSyntaxTheme = (mode: ThemeMode, { palette }: Theme) => {
+  const base = mode === 'light' ? materialLight : materialDark
+  const { code } = SITE_PALETTE[mode]
+  const plain = { background: 'transparent', color: palette.text.primary, fontFamily: MONO_FONT }
+  const color = (value: string, tokens: readonly string[]) =>
+    Object.fromEntries(tokens.map((token) => [token, { color: value }]))
+
+  return {
+    ...base,
+    'code[class*="language-"]': { ...base['code[class*="language-"]'], ...plain },
+    'pre[class*="language-"]': { ...base['pre[class*="language-"]'], ...plain, margin: 0 },
+    ...color(palette.text.primary, ['operator', 'punctuation', 'property', 'variable', 'entity']),
+    ...color(code.comment, ['comment', 'prolog', 'doctype', 'cdata']),
+    ...color(code.keyword, ['keyword', 'atrule', 'important', 'boolean', 'constant']),
+    ...color(code.string, ['string', 'attr-value', 'char', 'url', 'inserted', 'regex']),
+    ...color(code.function, ['function', 'selector', 'tag', 'id']),
+    ...color(code.number, ['number', 'deleted', 'symbol', 'unit', 'hexcode']),
+    ...color(code.type, [
+      'class-name',
+      'builtin',
+      'attr-name',
+      'attribute',
+      'class',
+      'pseudo-class',
+    ]),
+  }
+}
 
 interface SyntaxHighlighterWithThemeProps {
   language: string
@@ -52,102 +84,19 @@ const SyntaxHighlighterWithTheme: React.FC<SyntaxHighlighterWithThemeProps> = ({
     setSnackbarOpen(false)
   }
 
-  const customizedSyntaxTheme = useMemo(() => {
-    const baseTheme = themeMode === 'light' ? materialLight : materialDark
-    if (themeMode === 'light') {
-      return {
-        ...baseTheme,
-        'code[class*="language-"]': {
-          ...baseTheme['code[class*="language-"]'],
-          background: 'transparent',
-        },
-        'pre[class*="language-"]': {
-          ...baseTheme['pre[class*="language-"]'],
-          background: 'transparent',
-          margin: 0,
-        },
-        comment: {
-          ...baseTheme.comment,
-          color: '#6b7280',
-          fontStyle: 'italic',
-        },
-        keyword: {
-          ...baseTheme.keyword,
-          color: '#7c3aed',
-          fontWeight: '600',
-        },
-        string: {
-          ...baseTheme.string,
-          color: '#059669',
-        },
-        function: {
-          ...baseTheme.function,
-          color: '#0284c7',
-        },
-        number: {
-          ...baseTheme.number,
-          color: '#dc2626',
-        },
-        operator: {
-          ...baseTheme.operator,
-          color: '#7c2d12',
-        },
-        punctuation: {
-          ...baseTheme.punctuation,
-          color: '#374151',
-        },
-        property: {
-          ...baseTheme.property,
-          color: '#7c3aed',
-        },
-        'class-name': {
-          ...baseTheme['class-name'],
-          color: '#c2410c',
-        },
-      }
-    }
-    return {
-      ...baseTheme,
-      'code[class*="language-"]': {
-        ...baseTheme['code[class*="language-"]'],
-        background: 'transparent',
-      },
-      'pre[class*="language-"]': {
-        ...baseTheme['pre[class*="language-"]'],
-        background: 'transparent',
-        margin: 0,
-      },
-    }
-  }, [themeMode])
+  const syntaxTheme = useMemo(() => toSyntaxTheme(themeMode, theme), [themeMode, theme])
 
   const codeBlock = (
     <Box
       sx={{
         position: 'relative',
-        borderRadius: 3,
-        overflow: 'hidden',
-        border:
-          themeMode === 'light'
-            ? '1px solid rgba(226, 232, 240, 0.8)'
-            : `1px solid ${theme.palette.divider}`,
-        backgroundColor:
-          themeMode === 'light' ? 'rgba(255, 255, 255, 0.95)' : 'rgba(23, 28, 38, 0.6)',
-        boxShadow:
-          themeMode === 'light'
-            ? '0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.05)'
-            : '0 8px 24px rgba(0, 0, 0, 0.4)',
-        backgroundImage:
-          themeMode === 'light'
-            ? 'linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%)'
-            : 'linear-gradient(180deg, rgba(28, 33, 48, 0.9) 0%, rgba(17, 22, 34, 0.9) 100%)',
       }}
     >
       <SyntaxHighlighter
         language={language}
-        style={customizedSyntaxTheme}
+        style={syntaxTheme}
         customStyle={{
           margin: 0,
-          borderRadius: theme.spacing(3),
           background: 'transparent',
           padding: theme.spacing(2),
         }}
@@ -191,12 +140,8 @@ const SyntaxHighlighterWithTheme: React.FC<SyntaxHighlighterWithThemeProps> = ({
         aria-label='Code block fullscreen dialog'
         PaperProps={{
           sx: {
-            bgcolor: themeMode === 'light' ? 'background.paper' : 'background.default',
+            bgcolor: 'background.default',
             p: 0,
-            backgroundImage:
-              themeMode === 'light'
-                ? 'linear-gradient(180deg, #f5f7fb 0%, #ffffff 100%)'
-                : 'linear-gradient(180deg, #0f1218 0%, #171c26 100%)',
           },
         }}
         TransitionProps={{
@@ -246,30 +191,18 @@ const SyntaxHighlighterWithTheme: React.FC<SyntaxHighlighterWithThemeProps> = ({
               sx={{
                 width: '100%',
                 maxWidth: '1400px',
-                borderRadius: 3,
+                borderRadius: 1,
                 overflow: 'hidden',
-                border:
-                  themeMode === 'light'
-                    ? '1px solid rgba(226, 232, 240, 0.8)'
-                    : `1px solid ${theme.palette.divider}`,
-                backgroundColor:
-                  themeMode === 'light' ? 'rgba(255, 255, 255, 0.98)' : 'rgba(23, 28, 38, 0.7)',
-                boxShadow:
-                  themeMode === 'light'
-                    ? '0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05)'
-                    : '0 12px 40px rgba(0, 0, 0, 0.5)',
-                backgroundImage:
-                  themeMode === 'light'
-                    ? 'linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%)'
-                    : 'linear-gradient(180deg, rgba(28, 33, 48, 0.95) 0%, rgba(17, 22, 34, 0.95) 100%)',
+                border: 1,
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
               }}
             >
               <SyntaxHighlighter
                 language={language}
-                style={customizedSyntaxTheme}
+                style={syntaxTheme}
                 customStyle={{
                   margin: 0,
-                  borderRadius: theme.spacing(3),
                   background: 'transparent',
                   padding: theme.spacing(3),
                 }}

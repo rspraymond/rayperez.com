@@ -11,7 +11,7 @@ import HashRedirectHandler from './HashRedirectHandler'
 import ScrollAndFocusReset from './ScrollAndFocusReset'
 import SiteLayout from './SiteLayout'
 import Intro from './Intro'
-import { AboutSkeleton, HomeSectionsSkeleton } from './RouteSkeleton'
+import { AboutSkeleton, ArticleSkeleton, HomeSectionsSkeleton } from './RouteSkeleton'
 
 const Home = lazy(() => import('../pages/Home'))
 const About = lazy(() => import('../pages/About'))
@@ -52,7 +52,7 @@ const AppContent: React.FC = () => {
               key={post.path}
               path={post.path}
               element={
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<ArticleSkeleton />}>
                   <post.Component />
                 </Suspense>
               }
@@ -63,21 +63,21 @@ const AppContent: React.FC = () => {
               key={caseStudy.path}
               path={caseStudy.path}
               element={
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<ArticleSkeleton />}>
                   <caseStudy.Component />
                 </Suspense>
               }
             />
           ))}
+          <Route
+            path='*'
+            element={
+              <Suspense fallback={<LoadingFallback />}>
+                <NotFound />
+              </Suspense>
+            }
+          />
         </Route>
-        <Route
-          path='*'
-          element={
-            <Suspense fallback={<LoadingFallback />}>
-              <NotFound />
-            </Suspense>
-          }
-        />
       </Routes>
     </MuiThemeProvider>
   )

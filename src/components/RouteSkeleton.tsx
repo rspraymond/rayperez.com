@@ -9,7 +9,10 @@ import {
   HOME_TITLE_SX,
 } from '../styles/homeStyles'
 import {
+  ARTICLE_CONTENTS_SX,
+  ARTICLE_GRID_SX,
   BODY_SX,
+  READING_COLUMN_MAX_WIDTH,
   ITEM_GAP,
   ITEM_TITLE_SX,
   META_SX,
@@ -82,23 +85,10 @@ export const HomeSectionsSkeleton: React.FC = () => (
 )
 
 export const AboutSkeleton: React.FC = () => (
-  <Box aria-busy='true' sx={{ ...PAGE_SX, minHeight: '100vh' }}>
+  <Box aria-busy='true' sx={{ ...PAGE_SX, maxWidth: READING_COLUMN_MAX_WIDTH, minHeight: '100vh' }}>
     <Stack spacing={PAGE_STACK_SPACING}>
-      {/* The About heading wraps to three lines on phones and fits on one line from sm up. */}
-      <Typography variant='h2' component='div'>
-        <Skeleton variant='text' animation={false} width='80%' />
-        <Skeleton
-          variant='text'
-          animation={false}
-          width='65%'
-          sx={{ display: { xs: 'block', sm: 'none' } }}
-        />
-        <Skeleton
-          variant='text'
-          animation={false}
-          width='50%'
-          sx={{ display: { xs: 'block', sm: 'none' } }}
-        />
+      <Typography variant='h1' component='div'>
+        <Skeleton variant='text' animation={false} width='60%' />
       </Typography>
       <Box>
         {Array.from({ length: 5 }, (_, line) => (
@@ -107,5 +97,28 @@ export const AboutSkeleton: React.FC = () => (
       </Box>
       <SectionSkeleton items={1} bodyLines={2} gap={ITEM_GAP} />
     </Stack>
+  </Box>
+)
+
+/** Articles and case studies: the breadcrumb, title, share row, and byline, then the opening text beside the contents list. */
+export const ArticleSkeleton: React.FC = () => (
+  <Box aria-busy='true' sx={{ ...PAGE_SX, ...ARTICLE_GRID_SX, minHeight: '100vh' }}>
+    <Stack spacing={PAGE_STACK_SPACING} sx={{ gridArea: 'intro' }}>
+      <Bar sx={BODY_SX} width='14rem' />
+      <Typography variant='h1' component='div'>
+        <Skeleton animation={false} width='70%' />
+      </Typography>
+      <Box sx={{ height: 40 }} />
+      <Typography variant='body2' component='div'>
+        <Skeleton animation={false} width='12rem' />
+        <Skeleton animation={false} width='5rem' />
+      </Typography>
+    </Stack>
+    <Box sx={ARTICLE_CONTENTS_SX} />
+    <Box sx={{ gridArea: 'body' }}>
+      {Array.from({ length: 8 }, (_, line) => (
+        <Bar key={line} sx={BODY_SX} width={line === 7 ? '60%' : '100%'} />
+      ))}
+    </Box>
   </Box>
 )

@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react'
 import { helmetJsonLdProp } from 'react-schemaorg'
 import { BlogPosting } from 'schema-dts'
-import { Box, Link, Stack, Typography } from '@mui/material'
+import { Box, Link, Skeleton, Stack, Typography } from '@mui/material'
 import { Helmet } from 'react-helmet-async'
 import { useLocation } from 'react-router-dom'
 import LoadingSkeleton from './LoadingSkeleton'
@@ -21,7 +21,13 @@ import PostNavigation from './PostNavigation'
 import BackToTopButton from './BackToTopButton'
 import BlogBreadcrumbs from './BlogBreadcrumbs'
 import ReadingProgress from './ReadingProgress'
-import { PAGE_SX, PAGE_STACK_SPACING, READABLE_MEASURE } from '../styles/sectionStyles'
+import {
+  ARTICLE_CONTENTS_SX,
+  ARTICLE_GRID_SX,
+  PAGE_SX,
+  PAGE_STACK_SPACING,
+  READABLE_MEASURE,
+} from '../styles/sectionStyles'
 
 const AuthorBio = lazy(() => import('./AuthorBio'))
 const TableOfContents = lazy(() => import('./TableOfContents'))
@@ -83,12 +89,10 @@ const BlogPost: React.FC<BlogPostProps> = ({
         url={pageUrl}
       />
       <ReadingProgress />
-      <Box component='article' sx={PAGE_SX}>
-        <Stack spacing={PAGE_STACK_SPACING}>
+      <Box component='article' sx={{ ...PAGE_SX, ...ARTICLE_GRID_SX }}>
+        <Stack spacing={PAGE_STACK_SPACING} sx={{ gridArea: 'intro' }}>
           <BlogBreadcrumbs title={title} />
-          <Typography variant='h2' component='h1'>
-            {title}
-          </Typography>
+          <Typography variant='h1'>{title}</Typography>
           <SocialShareButtons title={title} />
           <Stack spacing={0.5}>
             <Typography variant='body2' color='text.secondary'>
@@ -114,13 +118,19 @@ const BlogPost: React.FC<BlogPostProps> = ({
                 {readingTimeDisplay}
               </Typography>
             ) : (
-              <LoadingSkeleton testId='reading-time' />
+              <Typography variant='body2' data-testid='reading-time'>
+                <Skeleton animation={false} width='5rem' />
+              </Typography>
             )}
           </Stack>
           {metadata && <Box sx={{ mb: 2 }}>{metadata}</Box>}
-          <Suspense fallback={<LoadingSkeleton testId='table-of-contents' />}>
+        </Stack>
+        <Box sx={ARTICLE_CONTENTS_SX}>
+          <Suspense fallback={null}>
             <TableOfContents />
           </Suspense>
+        </Box>
+        <Stack spacing={PAGE_STACK_SPACING} sx={{ gridArea: 'body', minWidth: 0 }}>
           {/* Prose keeps a readable measure while tables and code blocks use the full column. */}
           <Box component='section' sx={{ '& p, & li': { maxWidth: READABLE_MEASURE } }}>
             {children}

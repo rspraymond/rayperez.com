@@ -4,8 +4,11 @@ import type { SxProps, Theme } from '@mui/material'
  * Shared by the real sections and their route skeletons, so a placeholder line
  * occupies exactly the space of the text that replaces it.
  */
-/** Wide enough to fill a desktop screen; BODY_SX caps paragraphs so reading lines stay short. */
-export const SITE_COLUMN_MAX_WIDTH = '60rem'
+/** One width for the header, the footer, and every page, so nothing jumps sideways between routes. */
+export const SITE_COLUMN_MAX_WIDTH = '72rem'
+
+/** Pages made of text stop here, and leave the rest of the site column free for an aside. */
+export const READING_COLUMN_MAX_WIDTH = '50rem'
 
 /** Vertical rhythm for each page inside the site column, which already owns the side gutters. */
 export const PAGE_SX = {
@@ -13,6 +16,27 @@ export const PAGE_SX = {
 } satisfies SxProps<Theme>
 
 export const PAGE_STACK_SPACING = { xs: 3, md: 4 } as const
+
+/** On wide screens the contents list sits beside the article, so the text starts higher and does not move when the list loads. */
+export const ARTICLE_GRID_SX = {
+  display: 'grid',
+  gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: `minmax(0, ${READING_COLUMN_MAX_WIDTH}) 15rem` },
+  gridTemplateAreas: { xs: '"intro" "contents" "body"', lg: '"intro contents" "body contents"' },
+  justifyContent: 'space-between',
+  rowGap: PAGE_STACK_SPACING,
+} satisfies SxProps<Theme>
+
+export const ARTICLE_CONTENTS_SX = {
+  gridArea: 'contents',
+  // The closed list, reserved before its headings are read from the page.
+  minHeight: '3.25rem',
+  minWidth: 0,
+  position: { lg: 'sticky' },
+  top: '6rem',
+  alignSelf: 'start',
+  maxHeight: { lg: 'calc(100vh - 8rem)' },
+  overflowY: { lg: 'auto' },
+} satisfies SxProps<Theme>
 
 export const SECTION_SX = {
   borderTop: 1,
@@ -22,15 +46,11 @@ export const SECTION_SX = {
   scrollMarginTop: { sm: '5rem' },
 } satisfies SxProps<Theme>
 
+/** Matches the h3 variant that articles use, so About's sections read as one set with its text. */
 export const SECTION_LABEL_SX = {
   m: 0,
-  mb: 2.5,
-  fontSize: { xs: '0.875rem', md: '0.9375rem' },
-  lineHeight: 1.6,
-  fontWeight: 600,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-  color: 'text.secondary',
+  mb: 2,
+  typography: 'h3',
 } satisfies SxProps<Theme>
 
 export const ITEM_TITLE_SX = {
