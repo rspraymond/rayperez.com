@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import type React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -54,6 +56,45 @@ describe('ScrollAndFocusReset', () => {
     })
     await waitFor(() => {
       expect(focusMock).toHaveBeenCalled()
+    })
+  })
+
+  describe('when the address names a section', () => {
+    const goToSection = async (main: React.ReactElement) => {
+      const user = userEvent.setup()
+      vi.mocked(HTMLElement.prototype.focus).mockRestore()
+      render(
+        <MemoryRouter initialEntries={['/other']}>
+          <ScrollAndFocusReset />
+          <Routes>
+            <Route path='/other' element={<Link to='/#writing'>Writing</Link>} />
+            <Route path='/' element={main} />
+          </Routes>
+        </MemoryRouter>,
+      )
+      await user.click(screen.getByText('Writing'))
+      await new Promise(requestAnimationFrame)
+    }
+
+    it('leaves focus on a section the page already moved it to', async () => {
+      const FocusedSection = () => {
+        const ref = useRef<HTMLElement>(null)
+        useEffect(() => ref.current?.focus(), [])
+        return <section ref={ref} tabIndex={-1} data-testid='writing' />
+      }
+      await goToSection(
+        <main id='main-content' tabIndex={-1}>
+          <FocusedSection />
+        </main>,
+      )
+
+      expect(screen.getByTestId('writing')).toHaveFocus()
+    })
+
+    it('focuses main-content when nothing on the page took focus', async () => {
+      await goToSection(<main id='main-content' tabIndex={-1} />)
+
+      expect(screen.getByRole('main')).toHaveFocus()
     })
   })
 })

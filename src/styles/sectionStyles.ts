@@ -84,7 +84,7 @@ export const BODY_SX = {
 
 export const ITEM_GAP = 3
 
-/** primary.dark keeps AA contrast on the light background, where primary.main does not. */
+/** primary.dark contrasts with the page more than primary.main does, in both color modes. */
 export const TEXT_LINK_PROPS = {
   color: 'primary.dark',
   underline: 'always',

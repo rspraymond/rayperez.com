@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { render, screen, RenderResult } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import NotFound from './NotFound'
+import { SITE_PALETTE } from '../styles/siteTheme'
 
 /**
  * Mock React Helmet to avoid warnings and test metadata
@@ -81,5 +83,19 @@ describe('NotFound', () => {
     // Verify the home button has the correct link
     const homeButton = screen.getByText('Go to Home Page')
     expect(homeButton.closest('a')).toHaveAttribute('href', '/')
+  })
+})
+
+describe('the static 404 page the host serves for a missing address', () => {
+  it.each(['light', 'dark'] as const)('uses the site colors in %s mode', (mode) => {
+    const { page, ink, accent } = SITE_PALETTE[mode]
+    const html = readFileSync('public/404.html', 'utf8')
+    const [light, dark] = html.split('@media (prefers-color-scheme: dark)')
+    const styles = mode === 'light' ? light : dark
+
+    expect(styles).toContain(`background: ${page};`)
+    expect(styles).toContain(`color: ${ink};`)
+    expect(styles).toContain(`background: ${accent.main};`)
+    expect(styles).toContain(`color: ${accent.contrastText};`)
   })
 })

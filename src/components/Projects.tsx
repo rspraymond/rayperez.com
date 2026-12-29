@@ -9,6 +9,8 @@ import { PROJECT_SCREENS } from '../constants/projectScreens'
 import {
   HOME_BUTTON_SX,
   HOME_DATA_SX,
+  HOME_FEATURE_TITLE_SX,
+  HOME_JUMP_TARGET_SX,
   HOME_TITLE_SX,
   MOTION_OK,
   RAISED_SX,
@@ -84,7 +86,7 @@ const Screen: React.FC<{ src: string; href: string }> = ({ src, href }) => (
       loading='lazy'
       decoding='async'
       // Holds the space until the image loads, so jumping to a section below lands in the right place.
-      sx={{ display: 'block', width: '100%', aspectRatio: '1440 / 900' }}
+      sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10' }}
     />
   </Box>
 )
@@ -110,7 +112,7 @@ const Projects: React.FC<{ projects: Project[] }> = ({ projects }) => (
             id={toSlug(project.title)}
             key={project.title}
             sx={{
-              scrollMarginTop: '6rem',
+              ...HOME_JUMP_TARGET_SX,
               display: 'grid',
               columnGap: 6,
               rowGap: 3,
@@ -126,10 +128,7 @@ const Projects: React.FC<{ projects: Project[] }> = ({ projects }) => (
           >
             {screen && <Screen src={screen} href={project.liveUrl} />}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography
-                component='h3'
-                sx={{ ...HOME_TITLE_SX, ...(leads && { fontSize: '1.625rem' }) }}
-              >
+              <Typography component='h3' sx={leads ? HOME_FEATURE_TITLE_SX : HOME_TITLE_SX}>
                 {project.title}
               </Typography>
               <Typography sx={{ ...BODY_SX, mt: 1 }}>{project.description}</Typography>

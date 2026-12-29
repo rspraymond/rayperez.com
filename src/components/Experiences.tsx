@@ -13,6 +13,7 @@ import { toYearRange } from '../utils/toYearRange'
 import {
   HOME_BUTTON_SX,
   HOME_DATA_SX,
+  HOME_JUMP_TARGET_SX,
   HOME_TITLE_SX,
   MOTION_OK,
   RAISED_SX,
@@ -24,6 +25,7 @@ type ExperiencesProps = {
   experiences: ExperienceType[]
 }
 
+/** The job title is the only sign of seniority in the data, so a role without this word shows in the resume but not on Home. */
 const SENIOR_TITLE = /\bsenior\b/i
 
 const hasMoreToShow = ({ bullets }: ExperienceType): boolean => bullets.length > 1
@@ -71,7 +73,7 @@ const RoleSummary: React.FC<{ experience: ExperienceType }> = ({ experience }) =
 
 /** One line of work fits on the page as it is, so there is nothing to open. */
 const ShortRole: React.FC<{ experience: ExperienceType }> = ({ experience }) => (
-  <Box id={toSlug(experience.company)} sx={{ ...ROLE_PADDING, scrollMarginTop: '6rem' }}>
+  <Box id={toSlug(experience.company)} sx={{ ...ROLE_PADDING, ...HOME_JUMP_TARGET_SX }}>
     <RoleSummary experience={experience} />
   </Box>
 )
@@ -90,7 +92,7 @@ const Role: React.FC<{ experience: ExperienceType; defaultOpen: boolean }> = ({
     open={defaultOpen}
     sx={{
       borderRadius: '0.75rem',
-      scrollMarginTop: '6rem',
+      ...HOME_JUMP_TARGET_SX,
       interpolateSize: 'allow-keywords',
       '&::details-content': { blockSize: 0, overflow: 'clip' },
       '&[open]::details-content': { blockSize: 'auto' },

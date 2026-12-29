@@ -92,6 +92,7 @@ const SystemDiagram: React.FC<SystemDiagramProps> = ({
   const [picked, setPicked] = useState<SystemPart>(application)
   const groupId = useId()
   const panelId = `${groupId}-decision`
+  // Every way in leads to the application, so picking the application lights them all.
   const litEntries = entryPoints.map((part) => part === picked || picked === application)
 
   const renderPart = (part: SystemPart): React.ReactElement => (

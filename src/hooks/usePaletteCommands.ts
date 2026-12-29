@@ -11,6 +11,7 @@ import DescriptionIcon from '@mui/icons-material/Description'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import EmailIcon from '@mui/icons-material/Email'
+import MailOutlineIcon from '@mui/icons-material/MailOutline'
 import LinkedInIcon from '@mui/icons-material/LinkedIn'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import RssFeedIcon from '@mui/icons-material/RssFeed'
@@ -47,7 +48,7 @@ export interface PaletteCommand {
   keywords?: string
   Icon: SvgIconComponent
   run: () => void
-  /** Run only once the dialog has closed, for commands that scroll the page the dialog still locks. */
+  /** Run only once the dialog has closed, for commands that scroll the page or move focus, both of which the open dialog holds. */
   waitForClose?: boolean
 }
 
@@ -93,6 +94,7 @@ export const usePaletteCommands = (sections: ArticleSection[]): PaletteCommand[]
         keywords: 'jobs work history career',
         Icon: WorkOutlineIcon,
         run: toHomeSection(HOME_SECTIONS.experience.id),
+        waitForClose: true,
       },
       {
         id: 'page-projects',
@@ -101,6 +103,7 @@ export const usePaletteCommands = (sections: ArticleSection[]): PaletteCommand[]
         keywords: 'portfolio side projects apps',
         Icon: FolderOpenIcon,
         run: toHomeSection(HOME_SECTIONS.projects.id),
+        waitForClose: true,
       },
       {
         id: 'page-writing',
@@ -109,6 +112,17 @@ export const usePaletteCommands = (sections: ArticleSection[]): PaletteCommand[]
         keywords: 'blog articles posts',
         Icon: EditNoteIcon,
         run: toHomeSection(HOME_SECTIONS.writing.id),
+        waitForClose: true,
+      },
+      {
+        id: 'page-contact',
+        group: 'Pages',
+        label: HOME_SECTIONS.contact.title,
+        // Without "email", so a search for it still leads with the action that starts one.
+        keywords: 'contact',
+        Icon: MailOutlineIcon,
+        run: toHomeSection(HOME_SECTIONS.contact.id),
+        waitForClose: true,
       },
       {
         id: 'page-about',

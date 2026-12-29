@@ -24,7 +24,10 @@ const ScrollAndFocusReset: React.FC = () => {
       if (!location.hash) window.scrollTo(0, 0)
       // Use requestAnimationFrame to ensure DOM is ready before focusing
       requestAnimationFrame(() => {
-        document.getElementById(MAIN_CONTENT_ID)?.focus({ preventScroll: true })
+        const main = document.getElementById(MAIN_CONTENT_ID)
+        // Home may already have focused the section or role the hash names.
+        if (location.hash && main?.contains(document.activeElement)) return
+        main?.focus({ preventScroll: true })
       })
     }
   }, [location.pathname, location.hash])

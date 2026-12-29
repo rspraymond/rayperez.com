@@ -2,7 +2,7 @@ export const PROFILE = {
   name: 'Raymond Perez',
   role: 'Software Engineer',
   /** The first entry in experiences.json, repeated here so the intro does not load that file. */
-  employer: 'DHI Group, Inc. (Dice.com)',
+  employer: { name: 'DHI Group, Inc.', alternateName: 'Dice.com' },
   tagline:
     'Software engineer in Denver who builds web applications alongside AI agents and writes about the decisions behind them.',
   image: '/assets/raymond-perez.jpg',

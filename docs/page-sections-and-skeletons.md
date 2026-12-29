@@ -1,6 +1,6 @@
 # Page sections and route skeletons
 
-How the site column, the menu, and the content sections on Home and About are built, and how those routes stay fast and steady while their code loads. Every page shares one theme, one header, and one column width, so moving between them feels like one site. The layout inside differs on purpose: Home is the overview an employer sees first, and the other pages are for reading.
+How the site column, the menu, and the content sections on Home and About are built, and how those routes stay fast and steady while their code loads. Every page shares one theme, one header, and one column width, so moving between them feels like one site. To change what Home says rather than how it looks, see [home-page-content.md](home-page-content.md). The layout inside differs on purpose: Home is the overview an employer sees first, and the other pages are for reading.
 
 ## The pieces
 
@@ -38,13 +38,16 @@ Shared, in `sectionStyles.ts`:
 
 Home only, in `homeStyles.ts`:
 
-| Role            | Export            | Element                                           |
-| --------------- | ----------------- | ------------------------------------------------- |
-| Name            | `HOME_NAME_SX`    | `h1` in Intro                                     |
-| Introduction    | `HOME_LEAD_SX`    | first paragraph in Intro                          |
-| Section heading | `HOME_HEADING_SX` | `h2` in HomeSection                               |
-| Item title      | `HOME_TITLE_SX`   | `h3` for a project, company, or topic             |
-| Data            | `HOME_DATA_SX`    | dates and technology lists, in the monospace font |
+| Role            | Export                  | Element                                           |
+| --------------- | ----------------------- | ------------------------------------------------- |
+| Name            | `HOME_NAME_SX`          | `h1` in Intro                                     |
+| Introduction    | `HOME_LEAD_SX`          | first paragraph in Intro                          |
+| Section heading | `HOME_HEADING_SX`       | `h2` in HomeSection                               |
+| Item title      | `HOME_TITLE_SX`         | `h3` for a project, company, or topic             |
+| Feature title   | `HOME_FEATURE_TITLE_SX` | `h3` for the first project and the newest article |
+| Option title    | `HOME_OPTION_TITLE_SX`  | name on a box in the stack or the system diagram  |
+| Data            | `HOME_DATA_SX`          | dates and technology lists, in the monospace font |
+| Option detail   | `HOME_OPTION_DETAIL_SX` | the line under an option title                    |
 
 ## Home
 
@@ -69,11 +72,11 @@ The page leads with engineering work, not decoration. Every drawing on it has to
 
 - Wrap it in `HomeSection` on Home and `SectionCard` on About.
 - One `h1` per page. Section headings are `h2`, items are `h3`, and a detail inside an item is `h4`.
-- Text links use `TEXT_LINK_PROPS`. It applies `primary.dark`, which passes AA contrast on the light background where `primary.main` does not, and always underlines.
+- Text links use `TEXT_LINK_PROPS`. It applies `primary.dark`, which contrasts with the page more than `primary.main` does in both color modes, and always underlines.
 - When the same link text repeats, such as "Visit site", give each link an `aria-label` that starts with the visible text and names the item.
 - Use theme palette tokens only. The colors behind them, and the colors of the stack drawing, live in `siteTheme.ts`. Fonts are self hosted and declared there too.
 - Pages do not set their own width or side padding. `SiteLayout` owns both through `SITE_COLUMN_MAX_WIDTH`, and pages use `PAGE_SX` for vertical spacing. A page of text narrows itself to `READING_COLUMN_MAX_WIDTH`. Home is the exception: its sections use `HOME_COLUMN_SX`.
-- A Home section the menu jumps to takes its `id` and title from `HOME_SECTIONS` in `src/constants/paths.ts`. Home scrolls to the hash after it loads, because the browser's own jump happens before the lazy sections exist. If the hash names a role, Home opens it first.
+- A Home section the menu jumps to takes its `id` and title from `HOME_SECTIONS` in `src/constants/paths.ts`. Home scrolls to the hash after it loads, because the browser's own jump happens before the lazy sections exist. If the hash names a role, Home opens it first. Focus moves to the target too, so the next Tab continues from there.
 - On About, add no transitions or animations, so its sections need no reduced motion handling.
 
 ## Loading a route

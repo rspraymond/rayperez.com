@@ -71,7 +71,8 @@ const Intro: React.FC = () => (
         {PROFILE.tagline}
       </Typography>
       <Typography sx={{ mt: 1.5, color: 'text.secondary' }}>
-        Now a senior software engineer at {PROFILE.employer}.
+        Now a senior software engineer at {PROFILE.employer.name} ({PROFILE.employer.alternateName}
+        ).
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 3 }}>
         <Button

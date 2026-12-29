@@ -266,6 +266,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - [Release Process](docs/RELEASE_PROCESS.md) - Release workflow and versioning
 - [Static route HTML](docs/static-route-html.md) - Crawler shells, meta tags, and deploy order for canonical URLs
 - [Client route meta](docs/client-route-meta.md) - SPA navigation, `SocialMeta`, and in-place head updates
+- [Home page content](docs/home-page-content.md) - What to edit when a job, project, skill, or article changes
 - [Page sections and skeletons](docs/page-sections-and-skeletons.md) - Section styles, type scale, and route loading placeholders
 
 ## 🤝 Contact

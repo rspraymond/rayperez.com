@@ -100,7 +100,6 @@ describe('Content Data Schema Validation', () => {
 
       expect(current).toHaveLength(1)
       expect(experiences[0]).toBe(current[0])
-      expect(current[0].company).toBe('DHI Group, Inc. (Dice.com)')
     })
   })
 

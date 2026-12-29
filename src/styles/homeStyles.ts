@@ -21,10 +21,11 @@ export const HOME_ASIDE_GRID_SX = {
 
 export const HOME_SECTION_SX = {
   py: { xs: 6, md: 8 },
-  bgcolor: 'background.default',
   color: 'text.primary',
   // Lands a jump with the section's own edge under the sticky header, which phones do not have.
   scrollMarginTop: { sm: '4.25rem' },
+  // A jump focuses the whole section, where a ring around the full band would say nothing.
+  '&:focus': { outline: 'none' },
 } satisfies SxProps<Theme>
 
 export const HOME_NAME_SX = {
@@ -51,6 +52,17 @@ export const HOME_TITLE_SX = {
   letterSpacing: '-0.01em',
 } satisfies SxProps<Theme>
 
+/** The first project and the newest article. */
+export const HOME_FEATURE_TITLE_SX = {
+  ...HOME_TITLE_SX,
+  fontSize: '1.625rem',
+} satisfies SxProps<Theme>
+
+export const HOME_OPTION_TITLE_SX = {
+  ...HOME_TITLE_SX,
+  fontSize: '1.0625rem',
+} satisfies SxProps<Theme>
+
 export const HOME_LEAD_SX = {
   m: 0,
   maxWidth: '38rem',
@@ -64,6 +76,18 @@ export const HOME_DATA_SX = {
   fontSize: '0.875rem',
   lineHeight: 1.6,
   color: 'text.secondary',
+} satisfies SxProps<Theme>
+
+export const HOME_OPTION_DETAIL_SX = {
+  ...HOME_DATA_SX,
+  fontSize: '0.8125rem',
+  lineHeight: 1.45,
+} satisfies SxProps<Theme>
+
+/** A role or project a stack link jumps to. */
+export const HOME_JUMP_TARGET_SX = {
+  scrollMarginTop: '6rem',
+  '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: 4 },
 } satisfies SxProps<Theme>
 
 /** Buttons on Home: a 44px touch target and sentence case. */

@@ -8,7 +8,13 @@ import { POST_TOPICS } from '../constants/posts'
 import type { PostMeta } from '../constants/posts'
 import { formatIsoDate } from '../utils/formatIsoDate'
 import { newestFirst } from '../utils/newestFirst'
-import { HOME_DATA_SX, HOME_TITLE_SX, MOTION_OK, RAISED_SX } from '../styles/homeStyles'
+import {
+  HOME_DATA_SX,
+  HOME_FEATURE_TITLE_SX,
+  HOME_TITLE_SX,
+  MOTION_OK,
+  RAISED_SX,
+} from '../styles/homeStyles'
 import { BODY_SX } from '../styles/sectionStyles'
 
 type WritingPost = Pick<PostMeta, 'title' | 'date' | 'path' | 'topic' | 'excerpt' | 'description'>
@@ -51,7 +57,7 @@ const LatestPost: React.FC<{ post: WritingPost }> = ({ post }) => {
       }}
     >
       <Box>
-        <Typography component='h3' sx={{ ...HOME_TITLE_SX, fontSize: '1.625rem' }}>
+        <Typography component='h3' sx={HOME_FEATURE_TITLE_SX}>
           <Link component={RouterLinkRef} to={post.path} underline='hover' sx={STRETCHED_LINK_SX}>
             {post.title}
           </Link>

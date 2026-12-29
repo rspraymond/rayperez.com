@@ -275,7 +275,26 @@ describe('CommandPalette commands', () => {
 
     await user.click(screen.getByRole('option', { name: 'Projects' }))
 
-    expect(screen.getByTestId('location')).toHaveTextContent('/#projects')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/#projects'))
+    // The open dialog holds focus, so the jump has to wait until it is gone.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('leads a search for email with the action that starts one, not the contact section', async () => {
+    const { user } = renderPalette()
+
+    await user.type(screen.getByRole('combobox'), 'email')
+
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Email Raymond')
+  })
+
+  it('finds the contact section', async () => {
+    const { user } = renderPalette({ path: '/why-react' })
+
+    await user.type(screen.getByRole('combobox'), 'get in touch')
+    await user.keyboard('{Enter}')
+
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/#contact'))
   })
 
   it('switches the theme', async () => {

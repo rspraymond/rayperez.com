@@ -2,7 +2,12 @@ import React from 'react'
 import { Box } from '@mui/material'
 import type { SystemStyleObject } from '@mui/system'
 import type { Theme } from '@mui/material'
-import { HOME_DATA_SX, HOME_TITLE_SX, MOTION_OK, RAISED_SX } from '../styles/homeStyles'
+import {
+  HOME_OPTION_DETAIL_SX,
+  HOME_OPTION_TITLE_SX,
+  MOTION_OK,
+  RAISED_SX,
+} from '../styles/homeStyles'
 import { PICKED_COLOR } from '../styles/siteTheme'
 import { VISUALLY_HIDDEN_SX } from '../styles/sectionStyles'
 
@@ -37,7 +42,15 @@ const PickOption: React.FC<PickOptionProps> = ({
       borderRadius: '0.5rem',
       cursor: 'pointer',
       ...(picked ? RAISED_SX : { '&:hover': { bgcolor: 'action.hover' } }),
-      '&:has(input:focus-visible)': { outline: '3px solid', outlineColor: 'primary.main' },
+      // Forced colors drop the background and shadow that mark the pick. The focus ring comes after, so it still wins.
+      ...(picked && {
+        '@media (forced-colors: active)': { outline: '2px solid Highlight', outlineOffset: '-2px' },
+      }),
+      '&:has(input:focus-visible)': {
+        outline: '3px solid',
+        outlineColor: 'primary.main',
+        outlineOffset: 0,
+      },
       [MOTION_OK]: { transition: 'background-color 220ms ease, box-shadow 220ms ease' },
       ...sx,
     }}
@@ -54,8 +67,7 @@ const PickOption: React.FC<PickOptionProps> = ({
     <Box
       component='span'
       sx={{
-        ...HOME_TITLE_SX,
-        fontSize: '1.0625rem',
+        ...HOME_OPTION_TITLE_SX,
         display: 'flex',
         alignItems: 'center',
         gap: 1,
@@ -66,10 +78,7 @@ const PickOption: React.FC<PickOptionProps> = ({
     >
       {name}
     </Box>{' '}
-    <Box
-      component='span'
-      sx={{ ...HOME_DATA_SX, fontSize: '0.8125rem', lineHeight: 1.45, display: 'block' }}
-    >
+    <Box component='span' sx={{ ...HOME_OPTION_DETAIL_SX, display: 'block' }}>
       {detail}
     </Box>
   </Box>

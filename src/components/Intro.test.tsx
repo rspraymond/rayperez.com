@@ -42,7 +42,8 @@ describe('Intro', () => {
   })
 
   it('names the same current employer as the experience list', () => {
-    expect(PROFILE.employer).toBe(experiences[0].company)
+    const { name, alternateName } = PROFILE.employer
+    expect(experiences[0].company).toBe(`${name} (${alternateName})`)
     expect(experiences[0].duration).toMatch(/present/i)
   })
 })

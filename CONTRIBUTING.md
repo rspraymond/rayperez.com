@@ -71,6 +71,7 @@ Thank you for considering contributing to this project! This document outlines t
 | --------------------- | ------------------------------------------ |
 | Lazy loading fallback | `src/assets/LoadingFallback.tsx`           |
 | Code block renderer   | `src/assets/LazySyntaxHighlighter.tsx`     |
+| Home content guide    | `docs/home-page-content.md`                |
 | Home stack and work   | `src/data/content/stack.json`              |
 | Site colors and fonts | `src/styles/siteTheme.ts`                  |
 | Home Writing list     | `src/components/Writing.tsx`               |
@@ -590,24 +591,21 @@ For container padding and margins:
 
 ### Border Radius
 
-The project uses a modern border radius scale aligned with 2026 design trends:
+The theme sets `shape.borderRadius` to 12px in `src/styles/siteTheme.ts`. A number in `sx` multiplies it, so `borderRadius: 2` is 24px:
 
-| Value                 | Pixels | Recommended Use                              | Example Components             |
-| --------------------- | ------ | -------------------------------------------- | ------------------------------ |
-| `borderRadius: 1`     | 8px    | Compact elements, inputs, micro-interactions | Buttons, chip-like controls    |
-| `borderRadius: 2`     | 16px   | Default Material UI elements and containers  | Forms, modal bodies            |
-| `borderRadius: 3`     | 24px   | Hero cards and elevated surfaces             | Article tables and code blocks |
-| `borderRadius: '50%'` | Circle | Strictly for circular imagery                | Profile avatars                |
-
-This scale supports emerging design trends like glassmorphism and enhanced 3D depth effects.
+| Value                 | Pixels | Recommended Use                          | Example Components         |
+| --------------------- | ------ | ---------------------------------------- | -------------------------- |
+| `'0.5rem'`            | 8px    | Things to press                          | Home buttons, option boxes |
+| `borderRadius: 1`     | 12px   | The theme default, so rarely set by hand | Cards, tables, code blocks |
+| `borderRadius: '50%'` | Circle | Strictly for circular imagery            | Profile avatars            |
 
 **Card surfaces** (About sections are plain, borderless sections; the home page has one raised surface, `RAISED_SX`, described in [docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md); use cards only inside article content):
 
 ```tsx
-const StyledCard = styled(Paper)(({ theme }) => ({
-  borderRadius: 3, // 24px - Modern card appearance
-  backgroundColor: theme.palette.background.paper,
-}))
+// The theme already gives a Card its flat surface, border, and radius.
+<Card>
+  <CardContent>…</CardContent>
+</Card>
 ```
 
 ### Component Styling
@@ -638,7 +636,7 @@ const MyComponent: React.FC = () => {
       sx={{
         p: 2,
         bgcolor: 'background.paper',
-        borderRadius: 3,
+        borderRadius: 1,
       }}
     >
       {/* Component content */}
@@ -855,10 +853,7 @@ const [Name]: React.FC = () => {
   }
 
   const metadataCard = (
-    <Card
-      elevation={2}
-      sx={{ borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
-    >
+    <Card>
       <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
         {/* Metadata card content - see Prejump.tsx for full example */}
       </CardContent>
@@ -940,11 +935,13 @@ Site content is stored in structured JSON files in `src/data/content/`. These fi
 | `profile.json`      | Profile information (name, role, image, email, location, description)                              | Content type tests |
 | `projects.json`     | Project portfolio items (title, description, technologies, URLs, optional caseStudyUrl and system) | `Home` page        |
 | `stack.json`        | Layers of the stack with technologies and work, all restated from the files below                  | `Home` page        |
-| `achievements.json` | Achievement list items                                                                             | `Home` page        |
+| `achievements.json` | Achievement list items                                                                             | `About` page       |
 | `experiences.json`  | Work experience entries (title, company, duration, bullets)                                        | `Home` page        |
-| `education.json`    | Education entries (degree, school, duration, details)                                              | `Home` page        |
+| `education.json`    | Education entries (degree, school, duration, details)                                              | `About` page       |
 
 ### Updating Content Data
+
+What to edit for a new job, project, skill, or article, and the rules Home follows: **[docs/home-page-content.md](docs/home-page-content.md)**.
 
 1. **Edit the appropriate JSON file** in `src/data/content/`
 2. **Follow the TypeScript schema** defined in `src/types/contentData.ts`
@@ -962,7 +959,6 @@ Site content is stored in structured JSON files in `src/data/content/`. These fi
 All content data files must conform to their TypeScript interfaces defined in `src/types/contentData.ts`:
 
 - `Profile` - Profile information with location object
-- `ProfessionalSummary` - Single text field for summary
 - `Project[]` - Array of project objects with required and optional fields
 - `Achievement[]` - Array of achievement text items
 - `Experience[]` - Array of experience entries with bullets
