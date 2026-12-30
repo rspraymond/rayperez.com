@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material'
 import { SxProps, Theme } from '@mui/material/styles'
+import { TEXT_LINK_PROPS } from '../styles/sectionStyles'
 import { parseMarkdownLinks } from '../utils/parseMarkdownLinks'
 
 export interface ArticleListProps {
@@ -129,8 +130,7 @@ const ArticleList: React.FC<ArticleListProps> = ({
                           ? 'noopener noreferrer nofollow'
                           : 'noopener noreferrer'
                       }
-                      color='primary'
-                      underline='hover'
+                      {...TEXT_LINK_PROPS}
                     >
                       {segment.content}
                     </Link>
@@ -249,8 +249,8 @@ export const ArticleComplexList: React.FC<ArticleComplexListProps> = ({
                 href={item.link.href}
                 target={item.link.target || '_blank'}
                 rel={item.link.target === '_blank' ? 'noopener noreferrer' : undefined}
-                color='primary'
-                underline='hover'
+                color='primary.dark'
+                underline='always'
                 sx={{
                   mt: 0.5,
                   display: 'inline-block',

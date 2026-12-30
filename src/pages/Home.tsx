@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { helmetJsonLdProp } from 'react-schemaorg'
 import { Person } from 'schema-dts'
 import { Helmet } from 'react-helmet-async'
+import Contact from '../components/Contact.tsx'
 import Experiences from '../components/Experiences.tsx'
 import Projects from '../components/Projects.tsx'
 import Writing from '../components/Writing.tsx'
@@ -22,6 +23,18 @@ import type { Project, Experience as ExperienceType } from '../types/contentData
 const projects = projectsData as Project[]
 const experiences = experiencesData as ExperienceType[]
 
+/** Focus follows the jump, as it does for a plain page link, so the next Tab continues from the target instead of the menu or the stack. */
+const jumpTo = (target: HTMLElement): void => {
+  const summary = target.querySelector<HTMLElement>(':scope > summary')
+  // A link to a role should show the role, not its closed heading.
+  if (target instanceof HTMLDetailsElement) target.open = true
+  // Only a summary takes focus on its own. Sections and projects need to be told they can.
+  if (!summary) target.tabIndex = -1
+  target.scrollIntoView()
+  const focusTarget = summary ?? target
+  focusTarget.focus({ preventScroll: true })
+}
+
 /** The route renders Intro above this page so the heading does not wait for this chunk. */
 const Home: React.FC = () => {
   const { showBackToTop, scrollToTop } = useScrollToTop()
@@ -31,7 +44,8 @@ const Home: React.FC = () => {
   // The location key reruns it when the same menu link is used twice.
   useEffect(() => {
     // Section ids are plain words, so the hash is used as is; decoding would throw on a malformed link and crash the page.
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    const target = hash ? document.getElementById(hash.slice(1)) : null
+    if (target) jumpTo(target)
   }, [hash, key])
 
   return (
@@ -65,6 +79,7 @@ const Home: React.FC = () => {
       <Experiences experiences={experiences} />
       <Projects projects={projects} />
       <Writing posts={posts} />
+      <Contact />
       <BackToTopButton show={showBackToTop} onClick={scrollToTop} />
     </React.Fragment>
   )

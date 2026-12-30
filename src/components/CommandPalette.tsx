@@ -73,7 +73,7 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({ open, onClose, sections
 
   const commandAfterCloseRef = useRef<PaletteCommand | null>(null)
 
-  // Navigation and new windows run at once, inside the click, so browsers never treat a new window as a popup.
+  // New windows open at once, inside the click, so browsers never treat them as popups. Jumps wait, because the open dialog holds focus and scroll.
   const runCommand = (command: PaletteCommand): void => {
     onClose()
     if (command.waitForClose) commandAfterCloseRef.current = command

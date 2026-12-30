@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { PERSON_ID, PERSON_SCHEMA, buildBlogPostingSchema, buildProfilePageSchema } from './schema'
+import { PROFILE } from './profile'
 import { SITE_URL } from './siteUrl'
 
 describe('buildBlogPostingSchema', () => {
@@ -47,8 +48,7 @@ describe('buildBlogPostingSchema', () => {
 describe('PERSON_SCHEMA', () => {
   it('exposes a stable id and the current employer', () => {
     expect(PERSON_SCHEMA['@id']).toBe(PERSON_ID)
-    expect(PERSON_SCHEMA.worksFor.name).toBe('DHI Group, Inc.')
-    expect(PERSON_SCHEMA.worksFor.alternateName).toBe('Dice.com')
+    expect(PERSON_SCHEMA.worksFor).toEqual({ '@type': 'Organization', ...PROFILE.employer })
   })
 })
 

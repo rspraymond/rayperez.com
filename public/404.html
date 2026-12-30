@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>404 - Page Not Found</title>
+    <!-- The host serves this file for a missing address, so it repeats the page colors from src/styles/siteTheme.ts. -->
     <style>
       :root {
         color-scheme: light dark;
@@ -17,21 +18,16 @@
         align-items: center;
         justify-content: center;
         text-align: center;
-        font-family: Helvetica, Arial, sans-serif;
-        background: #f5f7fb;
-        color: #0f172a;
-      }
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #0f1218;
-          color: #e5e7eb;
-        }
-        a {
-          color: #90caf9;
-        }
+        padding: 1.5rem;
+        box-sizing: border-box;
+        font-family: 'IBM Plex Sans', Arial, sans-serif;
+        background: #f4f6f4;
+        color: #10201c;
       }
       h1 {
-        font-size: 3rem;
+        font-size: 3.25rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
         margin: 0 0 0.5rem;
       }
       p {
@@ -42,11 +38,21 @@
       a {
         display: inline-block;
         padding: 0.6rem 1.25rem;
-        border-radius: 12px;
-        background: #1976d2;
-        color: #fff;
+        border-radius: 0.5rem;
+        background: #0f5a4e;
+        color: #ffffff;
         text-decoration: none;
         font-weight: 600;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0d1513;
+          color: #e9f0ed;
+        }
+        a {
+          background: #8fd6c1;
+          color: #0d1513;
+        }
       }
     </style>
   </head>

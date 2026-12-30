@@ -1,43 +1,49 @@
 import React from 'react'
-import { Box, Link, Typography, alpha } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
+import GitHubIcon from '@mui/icons-material/GitHub'
+import LinkedInIcon from '@mui/icons-material/LinkedIn'
+import MailOutlineIcon from '@mui/icons-material/MailOutline'
+import StackExplorer from './StackExplorer'
 import profileImage from '../assets/raymond-perez.jpg'
+import resumePdf from '../assets/raymond-perez-software-engineer-resume.pdf'
 import { PROFILE } from '../constants/profile'
-import { NAME_SX, TAGLINE_SX, TEXT_LINK_PROPS } from '../styles/sectionStyles'
+import { HOME_BUTTON_SX, HOME_COLUMN_SX, HOME_LEAD_SX, HOME_NAME_SX } from '../styles/homeStyles'
 
-const PHOTO_SIZE = 88
+const PHOTO_SIZE = 72
 
-const CONTACT_LINKS = [
-  { label: 'LinkedIn', href: PROFILE.linkedinUrl, external: true },
-  { label: 'GitHub', href: PROFILE.githubUrl, external: true },
-  { label: 'Email', href: `mailto:${PROFILE.email}`, external: false },
+const NEW_WINDOW = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+const PROFILE_LINKS = [
+  { label: 'LinkedIn', href: PROFILE.linkedinUrl, Icon: LinkedInIcon },
+  { label: 'GitHub', href: PROFILE.githubUrl, Icon: GitHubIcon },
 ] as const
 
 /**
- * The page heading and introduction for the home route. It renders outside the route's Suspense, so it must stay light.
- * The photo is a plain img rather than LazyImage, which would flash a spinner inside the small circle.
+ * The page heading and introduction for the home route, beside the stack. It renders outside the route's Suspense,
+ * so it must stay light. The photo is a plain img rather than LazyImage, which would flash a spinner inside the small circle.
  */
 const Intro: React.FC = () => (
   <Box
     sx={{
-      position: 'relative',
-      isolation: 'isolate',
-      pb: { xs: 5, md: 8 },
-      // A soft glow behind the name lifts the intro off the page. It stays inside the column so phones never scroll sideways.
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        zIndex: -1,
-        top: { xs: -32, md: -64 },
-        left: 0,
-        width: '100%',
-        height: { xs: 280, md: 380 },
-        pointerEvents: 'none',
-        background: (theme) =>
-          `radial-gradient(closest-side at 32% 50%, ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.11 : 0.07)}, transparent)`,
+      ...HOME_COLUMN_SX,
+      display: 'grid',
+      gridTemplateColumns: {
+        xs: 'minmax(0, 1fr)',
+        md: 'minmax(0, 4fr) minmax(0, 6fr)',
+        lg: 'minmax(0, 5fr) minmax(0, 6fr)',
       },
+      gridTemplateAreas: {
+        xs: '"intro" "stack" "work"',
+        md: '"intro stack" "work work"',
+      },
+      alignItems: 'center',
+      columnGap: { md: 4, lg: 6 },
+      rowGap: { xs: 3, md: 3 },
+      pt: { xs: 4, md: 4 },
+      pb: { xs: 2, md: 4 },
     }}
   >
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, md: 3 } }}>
+    <Box sx={{ gridArea: 'intro' }}>
       <Box
         component='img'
         src={profileImage}
@@ -47,51 +53,63 @@ const Intro: React.FC = () => (
         loading='eager'
         decoding='async'
         sx={{
-          width: { xs: 64, sm: PHOTO_SIZE },
-          height: { xs: 64, sm: PHOTO_SIZE },
-          flexShrink: 0,
+          display: 'block',
+          width: PHOTO_SIZE,
+          height: PHOTO_SIZE,
+          mb: 2,
           borderRadius: '50%',
           objectFit: 'cover',
           bgcolor: 'action.hover',
-          // A paper colored ring and a soft shadow seat the photo above the glow.
-          boxShadow: (theme) =>
-            `0 0 0 4px ${theme.palette.background.paper}, 0 0 0 5px ${theme.palette.divider}, 0 12px 28px ${alpha('#0f172a', theme.palette.mode === 'dark' ? 0.5 : 0.18)}`,
-          // Hides the broken image glyph and alt text if the photo fails; the name beside it still identifies the person.
+          // Hides the broken image glyph and alt text if the photo fails; the name below it still identifies the person.
           color: 'transparent',
         }}
       />
-      <Typography component='h1' sx={NAME_SX}>
+      <Typography component='h1' sx={HOME_NAME_SX}>
         {PROFILE.name}
       </Typography>
-    </Box>
-    <Typography component='p' sx={TAGLINE_SX}>
-      {PROFILE.tagline}
-    </Typography>
-    <Box
-      component='p'
-      sx={{ m: 0, mt: { xs: 2, md: 3 }, display: 'flex', flexWrap: 'wrap', columnGap: 1.25 }}
-    >
-      {CONTACT_LINKS.map(({ label, href, external }, index) => (
-        <React.Fragment key={label}>
-          {index > 0 && (
-            <Box component='span' aria-hidden='true' sx={{ color: 'text.secondary' }}>
-              ·
-            </Box>
-          )}
-          <Link
+      <Typography component='p' sx={{ ...HOME_LEAD_SX, mt: 2 }}>
+        {PROFILE.tagline}
+      </Typography>
+      <Typography sx={{ mt: 1.5, color: 'text.secondary' }}>
+        Now a senior software engineer at {PROFILE.employer.name} ({PROFILE.employer.alternateName}
+        ).
+      </Typography>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 3 }}>
+        <Button
+          variant='contained'
+          disableElevation
+          href={`mailto:${PROFILE.email}`}
+          startIcon={<MailOutlineIcon />}
+          sx={HOME_BUTTON_SX}
+        >
+          Email me
+        </Button>
+        <Button
+          variant='outlined'
+          color='inherit'
+          href={resumePdf}
+          {...NEW_WINDOW}
+          aria-label='Resume (opens in new window)'
+          sx={HOME_BUTTON_SX}
+        >
+          Resume
+        </Button>
+        {PROFILE_LINKS.map(({ label, href, Icon }) => (
+          <Button
+            key={label}
+            color='inherit'
             href={href}
-            {...TEXT_LINK_PROPS}
-            {...(external && {
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              'aria-label': `${label} (opens in new window)`,
-            })}
+            {...NEW_WINDOW}
+            aria-label={`${label} (opens in new window)`}
+            startIcon={<Icon />}
+            sx={{ ...HOME_BUTTON_SX, px: 1.25 }}
           >
             {label}
-          </Link>
-        </React.Fragment>
-      ))}
+          </Button>
+        ))}
+      </Box>
     </Box>
+    <StackExplorer />
   </Box>
 )
 

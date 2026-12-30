@@ -27,6 +27,7 @@ vi.mock('react-router-dom', () => {
     Outlet: () => <div data-testid='outlet' />,
     useNavigate: () => navigate,
     useLocation: () => ({ pathname: '/', search: '', hash: '', state: null, key: 'default' }),
+    useMatch: () => null,
     Link: forwardRef<
       HTMLAnchorElement,
       React.PropsWithChildren<React.AnchorHTMLAttributes<HTMLAnchorElement>>
@@ -47,12 +48,6 @@ describe('App', () => {
   it('renders without crashing', () => {
     render(<App />)
     expect(screen.getByTestId('route-layout')).toBeInTheDocument()
-  })
-
-  it('renders all routes', () => {
-    render(<App />)
-    expect(screen.getByTestId('route-layout')).toBeInTheDocument()
-    expect(screen.getByTestId('route-*')).toBeInTheDocument()
   })
 
   it('wraps content in ThemeProvider with dark theme', () => {

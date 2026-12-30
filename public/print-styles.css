@@ -6,6 +6,12 @@
 * {
   -webkit-print-color-adjust: exact !important;
   color-adjust: exact !important;
+  color: #333 !important;
+}
+
+/* Dark mode would otherwise print this dark text on dark surfaces. Decorative parts keep their color, such as the arrows in the system diagram. */
+:where(:not([aria-hidden='true'])) {
+  background-color: transparent !important;
 }
 
 body {

@@ -1,4 +1,4 @@
-import { Box, ThemeProvider as MuiThemeProvider } from '@mui/material'
+import { ThemeProvider as MuiThemeProvider } from '@mui/material'
 import React, { Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import LoadingFallback from './LoadingFallback'
@@ -11,8 +11,7 @@ import HashRedirectHandler from './HashRedirectHandler'
 import ScrollAndFocusReset from './ScrollAndFocusReset'
 import SiteLayout from './SiteLayout'
 import Intro from './Intro'
-import { AboutSkeleton, HomeSectionsSkeleton } from './RouteSkeleton'
-import { PAGE_SX } from '../styles/sectionStyles'
+import { AboutSkeleton, ArticleSkeleton, HomeSectionsSkeleton } from './RouteSkeleton'
 
 const Home = lazy(() => import('../pages/Home'))
 const About = lazy(() => import('../pages/About'))
@@ -32,12 +31,12 @@ const AppContent: React.FC = () => {
             path='/'
             element={
               // Intro sits outside Suspense so the page heading paints with the entry chunk, not after Home loads.
-              <Box sx={PAGE_SX}>
+              <React.Fragment>
                 <Intro />
                 <Suspense fallback={<HomeSectionsSkeleton />}>
                   <Home />
                 </Suspense>
-              </Box>
+              </React.Fragment>
             }
           />
           <Route
@@ -53,7 +52,7 @@ const AppContent: React.FC = () => {
               key={post.path}
               path={post.path}
               element={
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<ArticleSkeleton />}>
                   <post.Component />
                 </Suspense>
               }
@@ -64,21 +63,21 @@ const AppContent: React.FC = () => {
               key={caseStudy.path}
               path={caseStudy.path}
               element={
-                <Suspense fallback={<LoadingFallback />}>
+                <Suspense fallback={<ArticleSkeleton />}>
                   <caseStudy.Component />
                 </Suspense>
               }
             />
           ))}
+          <Route
+            path='*'
+            element={
+              <Suspense fallback={<LoadingFallback />}>
+                <NotFound />
+              </Suspense>
+            }
+          />
         </Route>
-        <Route
-          path='*'
-          element={
-            <Suspense fallback={<LoadingFallback />}>
-              <NotFound />
-            </Suspense>
-          }
-        />
       </Routes>
     </MuiThemeProvider>
   )

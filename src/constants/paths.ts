@@ -21,4 +21,5 @@ export const HOME_SECTIONS = {
   experience: { id: 'experience', title: 'Experience' },
   projects: { id: 'projects', title: 'Projects' },
   writing: { id: 'writing', title: 'Writing' },
+  contact: { id: 'contact', title: 'Get in touch' },
 } as const

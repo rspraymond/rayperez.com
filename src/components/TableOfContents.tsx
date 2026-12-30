@@ -9,6 +9,8 @@ import {
   Collapse,
   IconButton,
   Box,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -57,7 +59,11 @@ const hashToId = (hash: string): string => {
 
 const TableOfContents: React.FC = () => {
   const [headings, setHeadings] = useState<HeadingItem[]>([])
-  const [isExpanded, setIsExpanded] = useState(true)
+  // Beside the article the list starts open. Above it, on narrow screens, an open list would push the article off the first screen.
+  const { breakpoints } = useTheme()
+  const sitsBesideArticle = useMediaQuery(breakpoints.up('lg'), { noSsr: true })
+  const [toggled, setToggled] = useState<boolean>()
+  const isExpanded = toggled ?? sitsBesideArticle
   const hasScrolledOnLoadRef = useRef(false)
 
   useEffect(() => {
@@ -85,7 +91,7 @@ const TableOfContents: React.FC = () => {
   }, [headings])
 
   const toggleExpanded = (): void => {
-    setIsExpanded(!isExpanded)
+    setToggled(!isExpanded)
   }
 
   // Don't render if no headings found
@@ -95,19 +101,16 @@ const TableOfContents: React.FC = () => {
 
   return (
     <Paper
-      elevation={1}
-      sx={{
-        mb: 3,
-        bgcolor: 'background.paper',
-      }}
+      elevation={0}
+      sx={{ bgcolor: 'transparent', border: { lg: 0 }, borderRadius: { lg: 0 } }}
     >
       <Box
         display='flex'
         alignItems='center'
         sx={{
-          px: 3,
-          py: 2,
-          borderBottom: '1px solid',
+          px: 2,
+          py: 1,
+          borderBottom: isExpanded ? 1 : 0,
           borderColor: 'divider',
           cursor: 'pointer',
           '&:hover': {

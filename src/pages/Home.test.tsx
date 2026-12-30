@@ -1,6 +1,7 @@
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import userEvent from '@testing-library/user-event'
+import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import Home from './Home'
 import { PROFILE } from '../constants/profile'
@@ -40,13 +41,13 @@ const jsonLdTypes = (): string[] =>
   )
 
 describe('Home', () => {
-  it('shows Experience, then Projects, then Writing', () => {
+  it('shows Experience, Projects, Writing, then how to get in touch', () => {
     renderHome()
 
     const sectionHeadings = screen
       .getAllByRole('heading', { level: 2 })
       .map((heading) => heading.textContent)
-    expect(sectionHeadings).toEqual(['Experience', 'Projects', 'Writing'])
+    expect(sectionHeadings).toEqual(['Experience', 'Projects', 'Writing', 'Get in touch'])
   })
 
   it('links to every article', () => {
@@ -79,7 +80,46 @@ describe('Home', () => {
     )
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    expect(scrollIntoView.mock.instances[0]).toBe(screen.getByRole('region', { name: 'Writing' }))
+    const writing = screen.getByRole('region', { name: 'Writing' })
+    expect(scrollIntoView.mock.instances[0]).toBe(writing)
+    expect(writing).toHaveFocus()
+  })
+
+  it('opens a closed role a link points at, scrolls to it, and moves focus to its heading', () => {
+    const { unmount } = renderHome()
+    expect(document.getElementById('dealer-inspire')).not.toHaveAttribute('open')
+    unmount()
+    const scrollIntoView = stubScrollIntoView()
+
+    render(
+      <MemoryRouter initialEntries={['/#dealer-inspire']}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const role = document.getElementById('dealer-inspire')
+    expect(role).toHaveAttribute('open')
+    expect(scrollIntoView.mock.instances[0]).toBe(role)
+    expect(role?.querySelector('summary')).toHaveFocus()
+  })
+
+  it('moves focus from a followed link to the project it names, so Tab continues from there', async () => {
+    const user = userEvent.setup()
+    stubScrollIntoView()
+    render(
+      <MemoryRouter>
+        <Link to={{ pathname: '/', hash: 'prejump' }}>Jump</Link>
+        <Home />
+      </MemoryRouter>,
+    )
+    const project = document.getElementById('prejump')
+
+    await user.click(screen.getByRole('link', { name: 'Jump' }))
+    expect(project).toHaveFocus()
+
+    await user.tab()
+    expect(project).toContainElement(document.activeElement as HTMLElement)
+    expect(project).not.toHaveFocus()
   })
 
   it('still shows the page when a link carries a malformed address fragment', () => {

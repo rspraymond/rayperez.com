@@ -17,8 +17,7 @@ export const PERSON_SCHEMA = {
   jobTitle: PROFILE.role,
   worksFor: {
     '@type': 'Organization',
-    name: 'DHI Group, Inc.',
-    alternateName: 'Dice.com',
+    ...PROFILE.employer,
   },
   alumniOf: {
     '@type': 'CollegeOrUniversity',

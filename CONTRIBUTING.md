@@ -71,6 +71,9 @@ Thank you for considering contributing to this project! This document outlines t
 | --------------------- | ------------------------------------------ |
 | Lazy loading fallback | `src/assets/LoadingFallback.tsx`           |
 | Code block renderer   | `src/assets/LazySyntaxHighlighter.tsx`     |
+| Home content guide    | `docs/home-page-content.md`                |
+| Home stack and work   | `src/data/content/stack.json`              |
+| Site colors and fonts | `src/styles/siteTheme.ts`                  |
 | Home Writing list     | `src/components/Writing.tsx`               |
 | Social meta defaults  | `src/constants/social.ts`                  |
 | Article metadata      | `src/constants/posts.ts`                   |
@@ -165,11 +168,11 @@ This project implements several performance optimizations that should be maintai
 
 ### Loading States
 
-- Use the `LoadingFallback` component as the fallback for Suspense, except on routes with a matching skeleton in `RouteSkeleton.tsx` (Home and About)
-- Route skeletons reuse the section styles in `src/styles/sectionStyles.ts`, so placeholder lines take the same space as the text that replaces them
+- Use the `LoadingFallback` component as the fallback for Suspense, except on routes with a matching skeleton in `RouteSkeleton.tsx` (Home, About, articles, and case studies)
+- Route skeletons reuse the section styles in `src/styles/homeStyles.ts` and `src/styles/sectionStyles.ts`, so placeholder lines take the same space as the text that replaces them
 - Render content known at build time, such as the home page name and introduction, outside `Suspense` so it paints with the entry chunk
 - Section rules, the type scale, and how to build a skeleton: **[docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md)**
-- The loading screen maintains a dark theme to prevent flash of white background
+- Loading screens use theme colors, so they match the visitor's light or dark setting
 - When creating new lazy-loaded components, provide meaningful loading indicators
 
 ## Pull Request Process
@@ -445,7 +448,7 @@ rayperez-site/
 - Article pages should go in the `src/pages/articles` directory
 - Case study pages should go in the `src/pages/case-studies` directory
 - Follow the established article structure for consistency
-- New article pages only need an entry in `src/constants/posts.ts`; routing and the home Writing list read from it
+- New article pages only need an entry in `src/constants/posts.ts`; routing and the home Writing section read from it
 - Case studies are automatically routed when added to `src/constants/caseStudies.ts`
 
 ### Constants and Configuration
@@ -490,9 +493,9 @@ After the first load, only `SocialMeta` updates Open Graph and Twitter tags in `
 
 ### Internal Linking
 
-- The home page links every article from its Writing section (`src/components/Writing.tsx`), newest first with dates, so search engines can reach each one from `/`
-- Adding a post to `src/constants/posts.ts` adds it to that list; no other change is needed
-- Once the list grows past about fifteen articles, add a link to a full archive rather than trimming the list
+- The home page links every article from its Writing section (`src/components/Writing.tsx`), the newest first and the rest grouped by topic, so search engines can reach each one from `/`
+- Adding a post with a `topic` to `src/constants/posts.ts` adds it to that section; no other change is needed. Topics come from `POST_TOPICS` in the same file
+- Once the section grows past about fifteen articles, add a link to a full archive rather than trimming the list
 - The menu's Writing and Projects links jump to `/#writing` and `/#projects`; the ids come from `HOME_SECTIONS` in `src/constants/paths.ts`
 
 ### Structured Data
@@ -509,22 +512,22 @@ This section details the design guidelines and styling standards that should be 
 
 ### Color Scheme
 
-The site uses a dark theme with the following color palette:
+Every page shares one light and one dark palette, defined in `src/styles/siteTheme.ts`:
 
-| Color                | Value / Token                  | Usage                                 |
-| -------------------- | ------------------------------ | ------------------------------------- |
-| Primary Background   | `#121212`                      | Page backgrounds, loading screen      |
-| Secondary Background | `#2d2d2d`                      | Code blocks, cards, elevated surfaces |
-| Primary Text         | `#ffffff` (varying opacity)    | Main text                             |
-| Secondary Text       | `theme.palette.text.secondary` | Supporting text, captions             |
-| Primary Accent       | `theme.palette.primary.main`   | Links, icons, highlights              |
-| Dividers             | `theme.palette.divider`        | Section separators, subtle borders    |
+| Color                | Token                              | Usage                              |
+| -------------------- | ---------------------------------- | ---------------------------------- |
+| Primary Background   | `theme.palette.background.default` | Page backgrounds, loading screen   |
+| Secondary Background | `theme.palette.background.paper`   | Code blocks, cards, dialogs        |
+| Primary Text         | `theme.palette.text.primary`       | Main text                          |
+| Secondary Text       | `theme.palette.text.secondary`     | Supporting text, captions          |
+| Primary Accent       | `theme.palette.primary.main`       | Links, icons, highlights           |
+| Dividers             | `theme.palette.divider`            | Section separators, subtle borders |
 
 When creating new components:
 
 - Use the ThemeProvider and access colors through the theme object
 - Don't hardcode hex values except when absolutely necessary
-- Maintain the dark mode aesthetic across all components
+- Check every component in light and dark
 
 Example of proper color usage:
 
@@ -588,24 +591,21 @@ For container padding and margins:
 
 ### Border Radius
 
-The project uses a modern border radius scale aligned with 2026 design trends:
+The theme sets `shape.borderRadius` to 12px in `src/styles/siteTheme.ts`. A number in `sx` multiplies it, so `borderRadius: 2` is 24px:
 
-| Value                 | Pixels | Recommended Use                              | Example Components             |
-| --------------------- | ------ | -------------------------------------------- | ------------------------------ |
-| `borderRadius: 1`     | 8px    | Compact elements, inputs, micro-interactions | Buttons, chip-like controls    |
-| `borderRadius: 2`     | 16px   | Default Material UI elements and containers  | Forms, modal bodies            |
-| `borderRadius: 3`     | 24px   | Hero cards and elevated surfaces             | Article tables and code blocks |
-| `borderRadius: '50%'` | Circle | Strictly for circular imagery                | Profile avatars                |
+| Value                 | Pixels | Recommended Use                          | Example Components         |
+| --------------------- | ------ | ---------------------------------------- | -------------------------- |
+| `'0.5rem'`            | 8px    | Things to press                          | Home buttons, option boxes |
+| `borderRadius: 1`     | 12px   | The theme default, so rarely set by hand | Cards, tables, code blocks |
+| `borderRadius: '50%'` | Circle | Strictly for circular imagery            | Profile avatars            |
 
-This scale supports emerging design trends like glassmorphism and enhanced 3D depth effects.
-
-**Card surfaces** (home and About sections are plain, borderless sections; use cards only inside article content):
+**Card surfaces** (About sections are plain, borderless sections; the home page has one raised surface, `RAISED_SX`, described in [docs/page-sections-and-skeletons.md](docs/page-sections-and-skeletons.md); use cards only inside article content):
 
 ```tsx
-const StyledCard = styled(Paper)(({ theme }) => ({
-  borderRadius: 3, // 24px - Modern card appearance
-  backgroundColor: theme.palette.background.paper,
-}))
+// The theme already gives a Card its flat surface, border, and radius.
+<Card>
+  <CardContent>…</CardContent>
+</Card>
 ```
 
 ### Component Styling
@@ -636,7 +636,7 @@ const MyComponent: React.FC = () => {
       sx={{
         p: 2,
         bgcolor: 'background.paper',
-        borderRadius: 3,
+        borderRadius: 1,
       }}
     >
       {/* Component content */}
@@ -650,17 +650,11 @@ const MyComponent: React.FC = () => {
 #### Cards and Containers
 
 - Use Material UI's `Paper` component for cards and elevated content
-- Apply consistent elevation levels:
-
-| Elevation         | Use Case                            | Example Components                 |
-| ----------------- | ----------------------------------- | ---------------------------------- |
-| `elevation={1}`   | Default cards and containers        | Recent posts, social blocks        |
-| `elevation={2-3}` | Highlighted or interactive elements | Hoverable cards, featured callouts |
-| `elevation={4+}`  | Modals, dialogs, transient overlays | Dialogs, command palettes          |
+- The theme keeps every `Paper` and `Card` flat with a hairline border, whatever its `elevation`. Only dialogs are raised, and Home marks what is open or picked with `RAISED_SX`
 
 #### Navigation and Links
 
-- Text links should use the `primary.main` color
+- Links inside text use `TEXT_LINK_PROPS`, which always underlines them, because the accent color alone is too close to the text color
 - Apply hover effects for better interactivity
 - Use Material UI's `Link` component for text links and `Button` for action links
 - Include appropriate icons where applicable
@@ -762,7 +756,7 @@ export default WhyReactJS
 
 When adding a new article:
 
-1. Add metadata (title, date, path, and lazy import) to `src/constants/posts.ts`
+1. Add metadata (title, date, path, topic, and lazy import) to `src/constants/posts.ts`
 2. Create the JSON file in `src/data/articles/` following the `ArticleDocument` schema
 3. Create a minimal page wrapper in `src/pages/articles/` that imports the JSON and renders `JsonBlogPost`
 4. Ensure URL paths follow the established pattern and test navigation
@@ -776,7 +770,7 @@ When adding a new article:
 
 #### Adding a New Blog Post
 
-Add your post's metadata (title, date, path, and component import) to `src/constants/posts.ts`. This array is the single source for routing, navigation, and the home Writing list. No other changes are needed.
+Add your post's metadata (title, date, path, topic, and component import) to `src/constants/posts.ts`. An optional `excerpt`, a sentence quoted from the article, shows while the post is the newest one. This array is the single source for routing, navigation, and the home Writing list. No other changes are needed.
 
 ## Case Study Guidelines
 
@@ -859,10 +853,7 @@ const [Name]: React.FC = () => {
   }
 
   const metadataCard = (
-    <Card
-      elevation={2}
-      sx={{ borderRadius: 3, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
-    >
+    <Card>
       <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
         {/* Metadata card content - see Prejump.tsx for full example */}
       </CardContent>
@@ -939,15 +930,18 @@ Site content is stored in structured JSON files in `src/data/content/`. These fi
 
 ### Content Data Files
 
-| File                | Content Type                                                                            | Used By            |
-| ------------------- | --------------------------------------------------------------------------------------- | ------------------ |
-| `profile.json`      | Profile information (name, role, image, email, location, description)                   | Content type tests |
-| `projects.json`     | Project portfolio items (title, description, technologies, URLs, optional caseStudyUrl) | `Home` page        |
-| `achievements.json` | Achievement list items                                                                  | `Home` page        |
-| `experiences.json`  | Work experience entries (title, company, duration, bullets)                             | `Home` page        |
-| `education.json`    | Education entries (degree, school, duration, details)                                   | `Home` page        |
+| File                | Content Type                                                                                       | Used By            |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ------------------ |
+| `profile.json`      | Profile information (name, role, image, email, location, description)                              | Content type tests |
+| `projects.json`     | Project portfolio items (title, description, technologies, URLs, optional caseStudyUrl and system) | `Home` page        |
+| `stack.json`        | Layers of the stack with technologies and work, all restated from the files below                  | `Home` page        |
+| `achievements.json` | Achievement list items                                                                             | `About` page       |
+| `experiences.json`  | Work experience entries (title, company, duration, bullets)                                        | `Home` page        |
+| `education.json`    | Education entries (degree, school, duration, details)                                              | `About` page       |
 
 ### Updating Content Data
+
+What to edit for a new job, project, skill, or article, and the rules Home follows: **[docs/home-page-content.md](docs/home-page-content.md)**.
 
 1. **Edit the appropriate JSON file** in `src/data/content/`
 2. **Follow the TypeScript schema** defined in `src/types/contentData.ts`
@@ -965,7 +959,6 @@ Site content is stored in structured JSON files in `src/data/content/`. These fi
 All content data files must conform to their TypeScript interfaces defined in `src/types/contentData.ts`:
 
 - `Profile` - Profile information with location object
-- `ProfessionalSummary` - Single text field for summary
 - `Project[]` - Array of project objects with required and optional fields
 - `Achievement[]` - Array of achievement text items
 - `Experience[]` - Array of experience entries with bullets

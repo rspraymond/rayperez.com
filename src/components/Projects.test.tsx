@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect } from 'vitest'
 import Projects from './Projects'
@@ -61,5 +61,35 @@ describe('Projects', () => {
     const sources = screen.getAllByRole('link', { name: /Source code/ })
     expect(sources).toHaveLength(1)
     expect(sources[0]).toHaveAttribute('href', 'https://github.com/example/prejump')
+  })
+
+  it('draws how the first project fits together and explains the part that is picked', () => {
+    const system = {
+      entryPoints: [
+        { name: 'Web app', detail: 'React', decision: 'Public pages.' },
+        { name: 'Bot', detail: 'NestJS', decision: 'Its own service.' },
+      ],
+      application: { name: 'API', detail: 'Laravel', decision: 'Validates first.' },
+      store: { name: 'Database', detail: 'MySQL', decision: 'Indexed columns.' },
+    }
+    renderProjects([project({ system }), project({ title: 'Clips Finder', system })])
+
+    expect(screen.getAllByRole('group')).toHaveLength(1)
+    const diagram = within(screen.getByRole('group', { name: 'How Prejump fits together' }))
+    expect(diagram.getAllByRole('radio')).toHaveLength(4)
+    expect(diagram.getByText('Validates first.')).toBeInTheDocument()
+
+    fireEvent.click(diagram.getByRole('radio', { name: /^Bot/ }))
+
+    expect(diagram.getByRole('heading', { name: 'Bot' })).toBeInTheDocument()
+    expect(diagram.getByText('Its own service.')).toBeInTheDocument()
+    expect(diagram.queryByText('Validates first.')).not.toBeInTheDocument()
+  })
+
+  it('shows a project that has no capture as text alone', () => {
+    const { container } = renderProjects([project({ title: 'Brand new' })])
+
+    expect(screen.getByRole('heading', { name: 'Brand new' })).toBeInTheDocument()
+    expect(container.querySelector('img')).not.toBeInTheDocument()
   })
 })

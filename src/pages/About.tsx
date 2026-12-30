@@ -15,7 +15,12 @@ import { SITE_URL } from '../constants/siteUrl'
 import { ABOUT_DOCUMENT_TITLE } from '../constants/seoCopy'
 import { PROFILE } from '../constants/profile'
 import { SKILLS } from '../constants/skills'
-import { PAGE_SX, PAGE_STACK_SPACING } from '../styles/sectionStyles'
+import {
+  PAGE_SX,
+  PAGE_STACK_SPACING,
+  READABLE_MEASURE,
+  READING_COLUMN_MAX_WIDTH,
+} from '../styles/sectionStyles'
 import { leadArticleText } from '../utils/articleText'
 import profileImage from '../assets/raymond-perez.jpg'
 import aboutContent from '../data/content/about.json'
@@ -41,12 +46,19 @@ const About: React.FC = () => (
       type='profile'
       url={aboutUrl}
     />
-    <Box component='article' sx={PAGE_SX}>
+    <Box
+      component='article'
+      sx={{
+        ...PAGE_SX,
+        maxWidth: READING_COLUMN_MAX_WIDTH,
+        '& p, & li': { maxWidth: READABLE_MEASURE },
+      }}
+    >
       <Stack spacing={PAGE_STACK_SPACING}>
-        <Typography variant='h2' component='h1'>
-          About {PROFILE.name}
-        </Typography>
-        <ArticleRenderer content={content} />
+        <Typography variant='h1'>About {PROFILE.name}</Typography>
+        <Box>
+          <ArticleRenderer content={content} />
+        </Box>
         <Box>
           <Skills skills={SKILLS} />
           <Achievements achievements={achievements} />

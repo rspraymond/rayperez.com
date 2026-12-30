@@ -28,15 +28,7 @@ const Prejump = (): React.ReactElement => {
   }
 
   const metadataCard = (
-    <Card
-      elevation={2}
-      sx={{
-        borderRadius: 3,
-        border: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
+    <Card>
       <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
         <Stack spacing={3}>
           <Box>
