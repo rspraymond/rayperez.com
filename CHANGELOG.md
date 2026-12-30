@@ -1,6 +1,17 @@
 ## Changelog
 
 
+## [0.109.0] - 2026-12-30
+### Features
+
+- rebuild the home page and share its look across the site
+
+### Other Changes
+
+- chore: update test coverage badge
+
+
+
 ## [0.108.0] - 2026-11-21
 ### Features
 
